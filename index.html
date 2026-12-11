@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vinit &amp; Hershini — Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Splash / Envelope Video Overlay -->
+  <div id="splash-overlay" class="splash-overlay" role="button" tabindex="0" aria-label="Tap to open wedding invitation">
+    <div class="splash-stage">
+      <video
+        id="envelope-video"
+        class="envelope-video"
+        src="assets/video/PinkBlossom-envelope.mp4#t=0.001"
+        poster="assets/images/PinkBlossom-envelope-poster.webp"
+        playsinline
+        muted
+        preload="auto"
+      ></video>
+
+      <!-- Floating Gold Sparkles -->
+      <div class="splash-sparkles" aria-hidden="true">
+        <span class="sparkle sparkle-1">✦</span>
+        <span class="sparkle sparkle-2">✦</span>
+        <span class="sparkle sparkle-3">✦</span>
+        <span class="sparkle sparkle-4">✦</span>
+        <span class="sparkle sparkle-5">✦</span>
+        <span class="sparkle sparkle-6">✦</span>
+      </div>
+
+      <!-- Tap To Open Prompt -->
+      <div id="tap-prompt" class="tap-prompt">
+        <span class="tap-label">TAP TO OPEN</span>
+        <div class="tap-divider" aria-hidden="true">
+          <span class="tap-line"></span>
+          <span class="tap-diamond">♦</span>
+          <span class="tap-line"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Audio -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/audio/bg-music-a-thousand-years.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Floating Audio Toggle Button -->
+  <button
+    id="audio-toggle"
+    class="audio-toggle"
+    type="button"
+    aria-label="Toggle background music"
+    aria-pressed="false"
+    title="Toggle background music"
+  >
+    <svg id="icon-sound-on" class="audio-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z" />
+      <path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06Z" />
+    </svg>
+    <svg id="icon-sound-off" class="audio-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM17.78 9.22a.75.75 0 1 0-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L20.56 12l1.72-1.72a.75.75 0 1 0-1.06-1.06l-1.72 1.72-1.72-1.72Z" />
+    </svg>
+  </button>
+
+
+
+  <!-- Main Invitation Shell -->
+  <main class="outer-backdrop">
+    <div id="invite-shell" class="invite-shell">
+      <!-- Global Falling Petals Overlay -->
+      <div id="petals-layer" class="petals-layer" aria-hidden="true"></div>
+
+      <!-- 1. HERO SECTION -->
+      <section id="hero" class="section-hero">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-hero-mobile.webp"
+            alt="Pink Lotus Mughal Arch Background"
+            class="bg-img hero-bg-img"
+            loading="eager"
+          />
+        </div>
+
+        <div class="hero-content" id="hero-content">
+
+          <h1 class="couple-name" data-stagger-name="Vinit" aria-label="Vinit">Vinit</h1>
+          <div class="hero-parents reveal-item">S/O of Purushottam Patel and Jayshree Patel</div>
+
+          <div class="ampersand reveal-item" aria-hidden="true">&amp;</div>
+
+          <h1 class="couple-name couple-name-second" data-stagger-name="Hershini" aria-label="Hershini">Hershini</h1>
+
+          <div class="hero-parents reveal-item">D/O of Ashwin Patel and Rasila Patel</div>
+          <div class="hero-family-city reveal-item">BELAGAVI, KARNATAKA</div>
+
+          <div class="diamond-sep reveal-item" aria-hidden="true">◆</div>
+
+          <div class="hero-datetime reveal-item">
+            <span class="hero-weekday">MONDAY</span>
+            <span class="hero-date-main">15 FEBRUARY 2027</span>
+            <span class="hero-time">AT 05:00 PM ONWARDS</span>
+          </div>
+
+
+        </div>
+
+        <button
+          class="scroll-down-btn"
+          type="button"
+          data-scroll-target="#our-story"
+          aria-label="Scroll down to Our Story"
+        >
+          <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
+            <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 2. OUR STORY SECTION -->
+      <section id="our-story" class="section-story">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-light-background.webp"
+            alt="Ivory Damask Background"
+            class="bg-img"
+            loading="lazy"
+          />
+        </div>
+
+        <!-- Faint Rotated Script Watermarks -->
+        <div class="story-script-bg" aria-hidden="true">
+          <p class="story-script-line line-1">i love you &bull; i love you &bull; i love you &bull; i love you</p>
+          <p class="story-script-line line-2">forever &amp; always &bull; eternal devotion</p>
+          <p class="story-script-line line-3">i love you &bull; i love you &bull; my whole heart</p>
+        </div>
+
+        <div class="section-header reveal-on-scroll">
+          <h2 class="section-title">OUR STORY</h2>
+        </div>
+
+        <div class="polaroid-stack">
+          <article class="polaroid-card polaroid-1 reveal-polaroid" style="--tilt: -5deg; --start-x: -28px;">
+            <div class="polaroid-frame">
+              <img src="assets/images/photo-1.webp" alt="Where It Began" loading="lazy" />
+            </div>
+            <p class="polaroid-caption">Where It Began</p>
+          </article>
+
+          <article class="polaroid-card polaroid-2 reveal-polaroid" style="--tilt: 4deg; --start-x: 28px;">
+            <div class="polaroid-frame">
+              <img src="assets/images/photo-2.webp" alt="A Timeless Promise" loading="lazy" />
+            </div>
+            <p class="polaroid-caption">A Timeless Promise</p>
+          </article>
+
+          <article class="polaroid-card polaroid-3 reveal-polaroid" style="--tilt: -3deg; --start-x: -22px;">
+            <div class="polaroid-frame">
+              <img src="assets/images/photo-3.webp" alt="Forever &amp; Always" loading="lazy" />
+            </div>
+            <p class="polaroid-caption">Forever &amp; Always</p>
+          </article>
+        </div>
+
+        <button
+          class="scroll-down-btn section-next-btn"
+          type="button"
+          data-scroll-target="#welcome-scroll"
+          aria-label="Scroll down to Welcome Scroll"
+        >
+          <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
+            <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 3. WELCOME SCROLL SECTION -->
+      <section id="welcome-scroll" class="section-welcome">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-background-mobile.webp"
+            alt="Lotus Damask Background"
+            class="bg-img welcome-bg-blur"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="welcome-sticky-stage">
+          <!-- Hanging Pull-Down Ribbon + Tassel + Pill Button -->
+          <div id="scroll-pull-trigger" class="scroll-pull-trigger" role="button" tabindex="0" aria-expanded="false" aria-label="Pull down to unroll welcome scroll">
+            <div class="hanging-sway">
+              <div class="hanging-cord"></div>
+              <div class="tassel-wrap">
+                <img
+                  src="assets/images/Ivory-Floral-Tassel-Ornament.webp"
+                  alt="Floral Tassel Ornament"
+                  class="tassel-img"
+                />
+              </div>
+              <div class="pull-pill">
+                <svg class="pull-arrow" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M7 1v9M3 7l4 4 4-4" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="pull-pill-text">PULL DOWN</span>
+                <svg class="pull-arrow" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M7 1v9M3 7l4 4 4-4" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parchment Scroll Body -->
+          <div id="parchment-scroll" class="parchment-scroll">
+            <div class="gold-roller gold-roller-top">
+              <span class="roller-cap roller-cap-left"></span>
+              <span class="roller-cap roller-cap-right"></span>
+            </div>
+
+            <div id="parchment-paper" class="parchment-paper">
+              <div class="paper-grain" aria-hidden="true"></div>
+              <div class="parchment-inner-border">
+                <!-- Decorative Corner Marks -->
+                <span class="p-corner p-tl" aria-hidden="true"></span>
+                <span class="p-corner p-tr" aria-hidden="true"></span>
+                <span class="p-corner p-bl" aria-hidden="true"></span>
+                <span class="p-corner p-br" aria-hidden="true"></span>
+
+                <div id="parchment-message" class="parchment-message">
+                  <h2 class="welcome-script">Welcome <span class="welcome-heart">♡</span></h2>
+                  <p class="welcome-copy" lang="gu">
+                    તમારી હાજરી અમારા ખાસ દિવસમાં હૂંફ અને આનંદ ઉમેરે છે. અમે સાથે મળીને આ સુંદર નવા અધ્યાયની શરૂઆત કરી રહ્યા છીએ ત્યારે તમે અમારી સાથે છો તે જાણીને અમને ખરેખર ખૂબ આનંદ થાય છે.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="gold-roller gold-roller-bottom">
+              <span class="roller-cap roller-cap-left"></span>
+              <span class="roller-cap roller-cap-right"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WEDDING SCHEDULE SECTION -->
+      <section id="schedule" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">MANDAVO</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mandavo.webp" alt="Ganesh Pooja" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">12 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">08:00 AM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#mamera" aria-label="Next section">⌄</button></section>
+<section id="mamera" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">MAMERA</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mamera.webp" alt="Traditional maternal family gifts" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">12 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">03:00 PM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#jaan" aria-label="Next section">⌄</button></section>
+<section id="jaan" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">JAAN VISIT</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-jaan.webp" alt="Decorated wedding bus travelling from Chhatrapati Sambhajinagar to Belagavi" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">12 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">10:00 PM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#venue" aria-label="Next section">⌄</button></section>
+
+      <!-- 5. VENUE & DIRECTIONS SECTION -->
+      <section id="venue" class="section-venue">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-venue-mobile.webp"
+            alt="Garden Mandap Venue Illustration"
+            class="bg-img venue-bg-img"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="venue-inner reveal-on-scroll">
+          <p class="section-subtitle">WHERE WE UNITE</p>
+          <h2 class="section-title venue-title">OUR VENUE</h2>
+          <p class="venue-directions-label">CELEBRATION VENUES &amp; DIRECTIONS</p>
+          <div class="venue-stop"><p class="venue-directions-label">MANDAVO &amp; MAMERA</p><h3 class="venue-mahal-name">PATIDAR BHAVAN</h3><p class="venue-address">Chhatrapati Sambhajinagar</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Patidar+Bhavan+Chhatrapati+Sambhajinagar" target="_blank" rel="noopener noreferrer">GET DIRECTIONS</a></div>
+          <div class="venue-stop"><p class="venue-directions-label">WEDDING</p><h3 class="venue-mahal-name">SHOONYA RESORT</h3><p class="venue-address">Belagavi, Karnataka</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Shoonya+Resort+Belagavi" target="_blank" rel="noopener noreferrer">GET DIRECTIONS</a></div>
+        </div>
+
+        <button
+          class="scroll-down-btn section-next-btn"
+          type="button"
+          data-scroll-target="#calendar"
+          aria-label="Scroll down to Calendar"
+        >
+          <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
+            <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 6. CALENDAR SECTION -->
+      <section id="calendar" class="section-calendar">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-background-mobile.webp"
+            alt="Lotus Damask Calendar Background"
+            class="bg-img"
+            loading="lazy"
+          />
+        </div>
+
+        <div id="calendar-card" class="calendar-card reveal-blur">
+          <p class="calendar-eyebrow">MARK YOUR CALENDAR</p>
+          <h2 class="calendar-heading">THE DATE</h2>
+
+          <div class="calendar-grid-box" id="calendar-grid-box">
+            <span class="calendar-month">FEBRUARY 2027</span>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+
+            <div class="calendar-days" id="calendar-days">
+              <!-- Populated cleanly via JS -->
+            </div>
+
+            <!-- Animated Arrow Overlay pointing to the 15th -->
+            <svg id="calendar-arrow-svg" class="calendar-arrow-svg" aria-hidden="true">
+              <path id="calendar-arrow-path" fill="none" stroke="rgba(184, 150, 62, 0.45)" stroke-width="1.5" stroke-dasharray="4 4" />
+            </svg>
+            <img
+              id="calendar-pointer-img"
+              src="assets/images/arrow.webp"
+              alt=""
+              class="calendar-pointer-img"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        <button
+          class="scroll-down-btn section-next-btn"
+          type="button"
+          data-scroll-target="#countdown"
+          aria-label="Scroll down to countdown"
+        >
+          <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
+            <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </section>
+
+      
+
+      <!-- 8. COUNTDOWN SECTION -->
+      <section id="countdown" class="section-countdown">
+        <div class="bg-wrap">
+          <img
+            src="assets/images/PinkBlossom-countdown-mobile.webp"
+            alt="Garden Fountain Countdown Background"
+            class="bg-img countdown-bg-img"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="countdown-inner reveal-on-scroll">
+          <h2 class="countdown-title">THE COUNTDOWN<br />BEGINS</h2>
+
+          <div class="countdown-grid" role="timer" aria-live="polite">
+            <div class="countdown-unit"><span id="cd-months" class="cd-num">00</span><span class="cd-label">MONTHS</span></div>
+            <div class="countdown-unit"><span id="cd-weeks" class="cd-num">00</span><span class="cd-label">WEEKS</span></div>
+            <div class="countdown-unit"><span id="cd-days" class="cd-num">00</span><span class="cd-label">DAYS</span></div>
+            <div class="countdown-unit"><span id="cd-hours" class="cd-num">00</span><span class="cd-label">HOURS</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. FOOTER SECTION -->
+      <footer class="section-footer">
+        <div class="footer-inner">
+          <p class="footer-eyebrow">WITH LOVE &amp; GRATITUDE</p>
+          <div class="footer-brand">
+            <span class="footer-monogram" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
+                <path d="M18 30C18 30 6 22 6 13.5C6 9.5 9.2 6.5 13 6.5C15.4 6.5 17.2 7.7 18 9.2C18.8 7.7 20.6 6.5 23 6.5C26.8 6.5 30 9.5 30 13.5C30 22 18 30 18 30Z" stroke="#FAF3E4" stroke-width="1.8" />
+              </svg>
+            </span>
+            <span class="footer-couple">Vinit &amp; Hershini</span>
+          </div>
+          <p class="footer-tagline">
+            Purushottam Manji Chouhan<br />
+            Romit Purushottam Chouhan<br />
+            Vinit Purushottam Chouhan
+          </p>
+
+          <div class="footer-actions">
+            <a
+              href="#hero"
+              class="footer-circle-link"
+              aria-label="Back to top"
+              title="Back to top"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 15l-6-6-6 6" />
+              </svg>
+            </a>
+            <button
+              id="share-invite-btn"
+              type="button"
+              class="footer-circle-link"
+              aria-label="Share wedding invitation"
+              title="Share invitation"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+              </svg>
+            </button>
+          </div>
+
+          <p class="footer-note" id="share-feedback"></p>
+        </div>
+
+        <!-- Corner Leaf Branches -->
+        <svg class="footer-branch branch-left" viewBox="0 0 90 50" fill="none" aria-hidden="true">
+          <path d="M4 44 C26 36, 52 24, 82 8" stroke="#8B1848" stroke-width="1.2" opacity="0.35" />
+          <path d="M22 36 Q18 26 28 24 Q30 32 22 36Z" fill="#8B1848" opacity="0.22" />
+          <path d="M38 29 Q35 19 45 18 Q47 26 38 29Z" fill="#8B1848" opacity="0.22" />
+          <path d="M55 21 Q53 11 63 11 Q64 19 55 21Z" fill="#8B1848" opacity="0.22" />
+          <path d="M32 33 Q40 39 45 31 Q37 29 32 33Z" fill="#8B1848" opacity="0.18" />
+          <path d="M50 25 Q58 31 63 23 Q55 21 50 25Z" fill="#8B1848" opacity="0.18" />
+        </svg>
+
+        <svg class="footer-branch branch-right" viewBox="0 0 90 50" fill="none" aria-hidden="true">
+          <path d="M4 44 C26 36, 52 24, 82 8" stroke="#8B1848" stroke-width="1.2" opacity="0.35" />
+          <path d="M22 36 Q18 26 28 24 Q30 32 22 36Z" fill="#8B1848" opacity="0.22" />
+          <path d="M38 29 Q35 19 45 18 Q47 26 38 29Z" fill="#8B1848" opacity="0.22" />
+          <path d="M55 21 Q53 11 63 11 Q64 19 55 21Z" fill="#8B1848" opacity="0.22" />
+          <path d="M32 33 Q40 39 45 31 Q37 29 32 33Z" fill="#8B1848" opacity="0.18" />
+          <path d="M50 25 Q58 31 63 23 Q55 21 50 25Z" fill="#8B1848" opacity="0.18" />
+        </svg>
+      </footer>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

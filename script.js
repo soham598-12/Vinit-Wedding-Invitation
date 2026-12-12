@@ -3,19 +3,279 @@
   const WEDDING_TARGET_DATE = new Date("2027-02-15T17:00:00+05:30");
 
   // =========================================
+  // 0. INTERNATIONALIZATION (GUJARATI DEFAULT)
+  // =========================================
+  const GUJARATI_DIGITS = ["૦", "૧", "૨", "૩", "૪", "૫", "૬", "૭", "૮", "૯"];
+  let currentLang = "gu";
+
+  const LANG_LABELS = {
+    gu: "ગુજરાતી",
+    "gu-Latn": "Gujarglish",
+    en: "English"
+  };
+
+  const TRANSLATIONS = {
+    gu: {
+      pageTitle: "વિનીત અને હર્ષિની — લગ્ન આમંત્રણ",
+      splashAria: "લગ્નનું આમંત્રણ ખોલવા માટે ટૅપ કરો",
+      tapToOpen: "ખોલવા માટે ટૅપ કરો",
+      langToggleAria: "ભાષા બદલો",
+      audioAria: "સંગીત ચાલુ અથવા બંધ કરો",
+      audioTitle: "સંગીત ચાલુ/બંધ કરો",
+      groomName: "વિનીત",
+      groomParents: "પુરુષોત્તમ પટેલ અને જયશ્રી પટેલના સુપુત્ર",
+      ampersand: "સંગે",
+      brideName: "હર્ષિની",
+      brideParents: "અશ્વિન પટેલ અને રસીલા પટેલની સુપુત્રી",
+      brideCity: "બેલગાવી, કર્ણાટક",
+      heroWeekday: "સોમવાર",
+      heroDate: "૧૫ ફેબ્રુઆરી ૨૦૨૭",
+      heroTime: "સાંજે ૦૫:૦૦ વાગ્યાથી",
+      scrollStoryAria: "અમારી વાર્તા પર જાઓ",
+      watermark1: "અતૂટ સ્નેહ • અતૂટ સ્નેહ • અતૂટ સ્નેહ • અતૂટ સ્નેહ",
+      watermark2: "હંમેશ માટે સંગાથે • અનંત પ્રેમ",
+      watermark3: "અતૂટ સ્નેહ • મારા હૃદયપૂર્વક",
+      ourStoryTitle: "અમારી વાર્તા",
+      polaroid1: "જ્યાંથી શરૂઆત થઈ",
+      polaroid2: "એક અતૂટ વચન",
+      polaroid3: "હંમેશ માટે સંગાથે",
+      scrollWelcomeAria: "સ્વાગત સંદેશ પર જાઓ",
+      pullTriggerAria: "સ્વાગત પત્ર ખોલવા માટે નીચે ખેંચો",
+      tasselAlt: "ફૂલોનું તોરણ",
+      pullDown: "નીચે ખેંચો",
+      welcomeHeading: 'સુસ્વાગતમ <span class="welcome-heart">♡</span>',
+      welcomeCopy:
+        "તમારી હાજરી અમારા ખાસ દિવસમાં હૂંફ અને આનંદ ઉમેરે છે. અમે સાથે મળીને આ સુંદર નવા અધ્યાયની શરૂઆત કરી રહ્યા છીએ ત્યારે તમે અમારી સાથે છો તે જાણીને અમને ખરેખર ખૂબ આનંદ થાય છે.",
+      eventsSubtitle: "માંગલિક પ્રસંગો",
+      mandavoTitle: "માંડવો",
+      mandavoAlt: "ગણેશ પૂજન અને માંડવો",
+      eventsDate: "૧૩ ફેબ્રુઆરી ૨૦૨૭",
+      mandavoTime: "સવારે ૦૮:૦૦ કલાકે",
+      mameraTitle: "મામેરું",
+      mameraAlt: "પરંપરાગત મામેરું",
+      mameraTime: "બપોરે ૦૩:૦૦ કલાકે",
+      jaanTitle: "જાન પ્રસ્થાન",
+      jaanAlt: "છત્રપતિ સંભાજીનગરથી બેલગાવી જતી શણગારેલી જાન બસ",
+      jaanTime: "રાત્રે ૧૦:૦૦ કલાકે",
+      nextSectionAria: "આગળનો પ્રસંગ",
+      venueSubtitle: "શુભ મિલન સ્થળ",
+      venueTitle: "પ્રસંગ સ્થળ",
+      venueDirectionsHeading: "પ્રસંગ સ્થળ અને દિશાનિર્દેશ",
+      venueStop1Label: "માંડવો અને મામેરું",
+      venueStop1Name: "પાટીદાર ભવન",
+      venueStop1Address: "છત્રપતિ સંભાજીનગર",
+      venueStop2Label: "શુભ લગ્ન",
+      venueStop2Name: "શૂન્ય રિસોર્ટ",
+      venueStop2Address: "બેલગાવી, કર્ણાટક",
+      getDirections: "દિશા મેળવો",
+      scrollCalendarAria: "કૅલેન્ડર પર જાઓ",
+      calendarEyebrow: "તારીખ નોંધી રાખશો",
+      calendarHeading: "શુભ તારીખ",
+      calendarMonth: "ફેબ્રુઆરી ૨૦૨૭",
+      calendarWeekdays: ["ર", "સો", "મં", "બુ", "ગુ", "શુ", "શ"],
+      scrollCountdownAria: "કાઉન્ટડાઉન પર જાઓ",
+      countdownTitle: "શુભ ઘડીની<br />પ્રતીક્ષા",
+      cdMonths: "મહિના",
+      cdWeeks: "અઠવાડિયાં",
+      cdDays: "દિવસો",
+      cdHours: "કલાક",
+      footerEyebrow: "સ્નેહ અને આભાર સહ",
+      footerCouple: "વિનીત અને હર્ષિની",
+      footerTagline:
+        "પુરુષોત્તમ મનજીભાઈ ચૌહાણ<br />રોમિત પુરુષોત્તમભાઈ ચૌહાણ<br />",
+      backToTop: "ઉપર જાઓ",
+      shareAria: "લગ્નનું આમંત્રણ શેર કરો",
+      shareTitle: "આમંત્રણ શેર કરો",
+      shareDialogTitle: "વિનીત અને હર્ષિની — લગ્ન આમંત્રણ",
+      shareDialogText:
+        "૧૫ ફેબ્રુઆરી ૨૦૨૭ના રોજ વિનીત અને હર્ષિનીના શુભ લગ્ન પ્રસંગે પધારવા આપને હાર્દિક આમંત્રણ છે!",
+      shareCopied: "આમંત્રણની લિંક કૉપી થઈ ગઈ છે!"
+    },
+    "gu-Latn": {
+      pageTitle: "Vinit ane Hershini — Lagn Aamantran",
+      splashAria: "Lagn nu aamantran kholva mate tap karo",
+      tapToOpen: "KHOLVA MATE TAP KARO",
+      langToggleAria: "Bhasha badlo",
+      audioAria: "Sangeet chalu ke bandh karo",
+      audioTitle: "Sangeet chalu/bandh karo",
+      groomName: "Vinit",
+      groomParents: "Purushottam Patel ane Jayshree Patel na Suputra",
+      ampersand: "Sange",
+      brideName: "Hershini",
+      brideParents: "Ashwin Patel ane Rasila Patel ni Suputri",
+      brideCity: "BELAGAVI, KARNATAKA",
+      heroWeekday: "SOMWAR",
+      heroDate: "15 FEBRUARY 2027",
+      heroTime: "SANJE 05:00 VAGYATHI",
+      scrollStoryAria: "Amari Varta par jao",
+      watermark1: "atut sneh • atut sneh • atut sneh • atut sneh",
+      watermark2: "hamesh mate sangathe • anant prem",
+      watermark3: "atut sneh • mara hridaypurvak",
+      ourStoryTitle: "AMARI VARTA",
+      polaroid1: "Jyathi Sharuat Thai",
+      polaroid2: "Ek Atut Vachan",
+      polaroid3: "Hamesh Mate Sangathe",
+      scrollWelcomeAria: "Swagat Sandesh par jao",
+      pullTriggerAria: "Swagat patra kholva mate niche khencho",
+      tasselAlt: "Phoolo nu Toran",
+      pullDown: "NICHE KHENCHO",
+      welcomeHeading: 'Suswagatam <span class="welcome-heart">♡</span>',
+      welcomeCopy:
+        "Tamari hajri amara khas divas ma hunf ane aanand umere chhe. Ame sathe maline aa sundar nava adhyay ni sharuat kari rahya chhiye tyare tame amari sathe chho te janine amne kharekhar khub aanand thay chhe.",
+      eventsSubtitle: "MANGALIK PRASANGO",
+      mandavoTitle: "MANDAVO",
+      mandavoAlt: "Ganesh Pujan ane Mandavo",
+      eventsDate: "13 FEBRUARY 2027",
+      mandavoTime: "SAVARE 08:00 KALAKE",
+      mameraTitle: "MAMERU",
+      mameraAlt: "Paramparagat Mameru",
+      mameraTime: "BAPORE 03:00 KALAKE",
+      jaanTitle: "JAAN PRASTHAN",
+      jaanAlt:
+        "Chhatrapati Sambhajinagar thi Belagavi jati shangareli Jaan bus",
+      jaanTime: "RATRE 10:00 KALAKE",
+      nextSectionAria: "Aagal no prasang",
+      venueSubtitle: "SHUBH MILAN STHAL",
+      venueTitle: "PRASANG STHAL",
+      venueDirectionsHeading: "PRASANG STHAL ANE DISHANIRDESH",
+      venueStop1Label: "MANDAVO ANE MAMERU",
+      venueStop1Name: "PATIDAR BHAVAN",
+      venueStop1Address: "Chhatrapati Sambhajinagar",
+      venueStop2Label: "SHUBH LAGN",
+      venueStop2Name: "SHOONYA RESORT",
+      venueStop2Address: "Belagavi, Karnataka",
+      getDirections: "DISHA MELVO",
+      scrollCalendarAria: "Calendar par jao",
+      calendarEyebrow: "TARIKH NONDHI RAKHSHO",
+      calendarHeading: "SHUBH TARIKH",
+      calendarMonth: "FEBRUARY 2027",
+      calendarWeekdays: ["Ra", "So", "Ma", "Bu", "Gu", "Shu", "Sha"],
+      scrollCountdownAria: "Countdown par jao",
+      countdownTitle: "SHUBH GHADI NI<br />PRATIKSHA",
+      cdMonths: "MAHINA",
+      cdWeeks: "ATHAVADIYA",
+      cdDays: "DIVASO",
+      cdHours: "KALAK",
+      footerEyebrow: "SNEH ANE AABHAR SAH",
+      footerCouple: "Vinit ane Hershini",
+      footerTagline:
+        "Purushottam Manjibhai Chauhan<br />Romit Purushottambhai Chauhan<br />",
+      backToTop: "Upar jao",
+      shareAria: "Lagn nu aamantran share karo",
+      shareTitle: "Aamantran share karo",
+      shareDialogTitle: "Vinit ane Hershini — Lagn Aamantran",
+      shareDialogText:
+        "15 February 2027 na roj Vinit ane Hershini na shubh lagn prasange padharva aapne hardik aamantran chhe!",
+      shareCopied: "Aamantran ni link copy thai gai chhe!"
+    },
+    en: {
+      pageTitle: "Vinit & Hershini — Wedding Invitation",
+      splashAria: "Tap to open wedding invitation",
+      tapToOpen: "TAP TO OPEN",
+      langToggleAria: "Switch language",
+      audioAria: "Toggle background music",
+      audioTitle: "Toggle background music",
+      groomName: "Vinit",
+      groomParents: "S/O of Purushottam Patel and Jayshree Patel",
+      ampersand: "&",
+      brideName: "Hershini",
+      brideParents: "D/O of Ashwin Patel and Rasila Patel",
+      brideCity: "BELAGAVI, KARNATAKA",
+      heroWeekday: "MONDAY",
+      heroDate: "15 FEBRUARY 2027",
+      heroTime: "AT 05:00 PM ONWARDS",
+      scrollStoryAria: "Scroll down to Our Story",
+      watermark1: "i love you • i love you • i love you • i love you",
+      watermark2: "forever & always • eternal devotion",
+      watermark3: "i love you • i love you • my whole heart",
+      ourStoryTitle: "OUR STORY",
+      polaroid1: "Where It Began",
+      polaroid2: "A Timeless Promise",
+      polaroid3: "Forever & Always",
+      scrollWelcomeAria: "Scroll down to Welcome Scroll",
+      pullTriggerAria: "Pull down to unroll welcome scroll",
+      tasselAlt: "Floral Tassel Ornament",
+      pullDown: "PULL DOWN",
+      welcomeHeading: 'Welcome <span class="welcome-heart">♡</span>',
+      welcomeCopy:
+        "Your presence adds warmth and joy to our special day. We are truly delighted to have you with us as we begin this beautiful new chapter together.",
+      eventsSubtitle: "TIMELINE OF EVENTS",
+      mandavoTitle: "MANDAVO",
+      mandavoAlt: "Ganesh Pooja",
+      eventsDate: "13 FEBRUARY 2027",
+      mandavoTime: "08:00 AM",
+      mameraTitle: "MAMERA",
+      mameraAlt: "Traditional maternal family gifts",
+      mameraTime: "03:00 PM",
+      jaanTitle: "JAAN PRASTHAN",
+      jaanAlt:
+        "Decorated wedding bus travelling from Chhatrapati Sambhajinagar to Belagavi",
+      jaanTime: "10:00 PM",
+      nextSectionAria: "Next section",
+      venueSubtitle: "WHERE WE UNITE",
+      venueTitle: "OUR VENUE",
+      venueDirectionsHeading: "CELEBRATION VENUES & DIRECTIONS",
+      venueStop1Label: "MANDAVO & MAMERA",
+      venueStop1Name: "PATIDAR BHAVAN",
+      venueStop1Address: "Chhatrapati Sambhajinagar",
+      venueStop2Label: "WEDDING",
+      venueStop2Name: "SHOONYA RESORT",
+      venueStop2Address: "Belagavi, Karnataka",
+      getDirections: "GET DIRECTIONS",
+      scrollCalendarAria: "Scroll down to Calendar",
+      calendarEyebrow: "MARK YOUR CALENDAR",
+      calendarHeading: "THE DATE",
+      calendarMonth: "FEBRUARY 2027",
+      calendarWeekdays: ["S", "M", "T", "W", "T", "F", "S"],
+      scrollCountdownAria: "Scroll down to countdown",
+      countdownTitle: "THE COUNTDOWN<br />BEGINS",
+      cdMonths: "MONTHS",
+      cdWeeks: "WEEKS",
+      cdDays: "DAYS",
+      cdHours: "HOURS",
+      footerEyebrow: "WITH LOVE & GRATITUDE",
+      footerCouple: "Vinit & Hershini",
+      footerTagline:
+        "Purushottam Manjibhai Chauhan<br />Romit Purushottambhai Chauhan<br />",
+      backToTop: "Back to top",
+      shareAria: "Share wedding invitation",
+      shareTitle: "Share invitation",
+      shareDialogTitle: "Vinit & Hershini — Wedding Invitation",
+      shareDialogText:
+        "You're invited to celebrate the wedding of Vinit & Hershini on 15 February 2027!",
+      shareCopied: "Invitation link copied!"
+    }
+  };
+
+  function formatNumberForLang(value, lang = currentLang) {
+    const str = String(value);
+    if (lang !== "gu") return str;
+    return str.replace(/\d/g, (digit) => GUJARATI_DIGITS[Number(digit)]);
+  }
+
+  function segmentGraphemes(text, lang) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      const segmenter = new Intl.Segmenter(lang, { granularity: "grapheme" });
+      return Array.from(segmenter.segment(text), (item) => item.segment);
+    }
+    return lang === "gu" ? [text] : [...text];
+  }
+
+  // =========================================
   // 1. HERO CHARACTER-BY-CHARACTER STAGGER
   // =========================================
-  function prepareStaggeredNames() {
+  function prepareStaggeredNames(lang = currentLang) {
     const nameEls = document.querySelectorAll("[data-stagger-name]");
     nameEls.forEach((el, groupIdx) => {
       const text = el.getAttribute("data-stagger-name") || el.textContent.trim();
       el.textContent = "";
       const baseDelay = groupIdx === 0 ? 0.16 : 0.42;
+      const units = segmentGraphemes(text, lang);
 
-      [...text].forEach((ch, idx) => {
+      units.forEach((unit, idx) => {
         const span = document.createElement("span");
         span.className = "char";
-        span.textContent = ch === " " ? "\u00A0" : ch;
+        span.textContent = unit === " " ? "\u00A0" : unit;
         span.style.transitionDelay = `${(baseDelay + idx * 0.055).toFixed(3)}s`;
         el.appendChild(span);
       });
@@ -257,6 +517,8 @@
     const container = document.getElementById("calendar-days");
     if (!container) return;
 
+    container.textContent = "";
+
     // February 1, 2027 is a Monday (1 offset) and has 28 days
     const totalDays = 28;
     const targetDay = 15;
@@ -273,6 +535,7 @@
     for (let day = 1; day <= totalDays; day++) {
       const cell = document.createElement("div");
       cell.className = "cal-day";
+      cell.dataset.day = String(day);
 
       if (day === targetDay) {
         cell.classList.add("is-target");
@@ -294,14 +557,39 @@
         svg.appendChild(path);
 
         const span = document.createElement("span");
-        span.textContent = String(day);
+        span.className = "cal-target-num";
+        span.textContent = formatNumberForLang(day);
         wrap.append(svg, span);
         cell.appendChild(wrap);
       } else {
-        cell.textContent = String(day);
+        cell.textContent = formatNumberForLang(day);
       }
       container.appendChild(cell);
     }
+  }
+
+  function updateCalendarLanguage(lang = currentLang) {
+    const t = TRANSLATIONS[lang];
+    const weekdaysEl = document.getElementById("calendar-weekdays");
+    if (weekdaysEl && t.calendarWeekdays) {
+      const spans = weekdaysEl.querySelectorAll("span");
+      spans.forEach((span, idx) => {
+        if (t.calendarWeekdays[idx]) {
+          span.textContent = t.calendarWeekdays[idx];
+        }
+      });
+    }
+
+    document.querySelectorAll("#calendar-days .cal-day[data-day]").forEach((cell) => {
+      const day = cell.dataset.day;
+      const formatted = formatNumberForLang(day, lang);
+      const targetNum = cell.querySelector(".cal-target-num");
+      if (targetNum) {
+        targetNum.textContent = formatted;
+      } else {
+        cell.textContent = formatted;
+      }
+    });
   }
 
   function positionCalendarArrow() {
@@ -360,6 +648,8 @@
   // =========================================
   // 10. LIVE COUNTDOWN TIMER
   // =========================================
+  let updateCountdownFn = null;
+
   function startCountdown() {
     const units = ['months','weeks','days','hours'];
     const els = units.map(x => document.getElementById('cd-' + x));
@@ -375,8 +665,12 @@
       }
       const hours = Math.max(0, Math.floor((cursor - now) / 3600000));
       const values = [months, Math.floor(hours / 168), Math.floor(hours / 24) % 7, hours % 24];
-      els.forEach((el,i) => el.textContent = String(values[i]).padStart(2,'0'));
+      els.forEach((el,i) => {
+        const padded = String(values[i]).padStart(2, '0');
+        el.textContent = formatNumberForLang(padded);
+      });
     }
+    updateCountdownFn = update;
     update(); setInterval(update, 1000);
   }
 
@@ -389,9 +683,10 @@
     if (!shareBtn || !feedback) return;
 
     shareBtn.addEventListener("click", async () => {
+      const t = TRANSLATIONS[currentLang];
       const shareData = {
-        title: "Vinit & Hershini — Wedding Invitation",
-        text: "You're invited to celebrate the wedding of Vinit & Hershini on 15 February 2027!",
+        title: t.shareDialogTitle,
+        text: t.shareDialogText,
         url: window.location.href
       };
       try {
@@ -399,7 +694,7 @@
           await navigator.share(shareData);
         } else if (navigator.clipboard) {
           await navigator.clipboard.writeText(window.location.href);
-          feedback.textContent = "Invitation link copied!";
+          feedback.textContent = t.shareCopied;
           setTimeout(() => {
             feedback.textContent = "";
           }, 2400);
@@ -411,13 +706,128 @@
   }
 
   // =========================================
+  // 12. LANGUAGE APPLICATION & TOGGLE
+  // =========================================
+  function applyLanguage(lang) {
+    if (!TRANSLATIONS[lang]) return;
+    currentLang = lang;
+    const t = TRANSLATIONS[lang];
+
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (t[key] !== undefined) {
+        el.textContent = t[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-html");
+      if (t[key] !== undefined) {
+        el.innerHTML = t[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (t[key] !== undefined) {
+        el.setAttribute("aria-label", t[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (t[key] !== undefined) {
+        el.setAttribute("title", t[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-alt");
+      if (t[key] !== undefined) {
+        el.setAttribute("alt", t[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-name]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-name");
+      if (t[key] !== undefined) {
+        el.setAttribute("data-stagger-name", t[key]);
+        el.setAttribute("aria-label", t[key]);
+      }
+    });
+    prepareStaggeredNames(lang);
+
+    updateCalendarLanguage(lang);
+    positionCalendarArrow();
+
+    if (updateCountdownFn) {
+      updateCountdownFn();
+    }
+
+    const currentLabelEl = document.getElementById("lang-current-label");
+    if (currentLabelEl && LANG_LABELS[lang]) {
+      currentLabelEl.textContent = LANG_LABELS[lang];
+    }
+
+    document.querySelectorAll("#lang-menu .lang-option").forEach((btn) => {
+      const isSelected = btn.getAttribute("data-lang") === lang;
+      btn.classList.toggle("is-active", isSelected);
+      btn.setAttribute("aria-checked", String(isSelected));
+    });
+  }
+
+  function setupLanguageToggle() {
+    const switcher = document.getElementById("lang-switcher");
+    const trigger = document.getElementById("lang-trigger");
+    const menu = document.getElementById("lang-menu");
+    if (!switcher || !trigger || !menu) return;
+
+    function setMenuOpen(open) {
+      switcher.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(!switcher.classList.contains("is-open"));
+    });
+
+    menu.addEventListener("click", (e) => {
+      const btn = e.target.closest(".lang-option[data-lang]");
+      if (!btn) return;
+      const selectedLang = btn.getAttribute("data-lang");
+      if (selectedLang && selectedLang !== currentLang) {
+        applyLanguage(selectedLang);
+      }
+      setMenuOpen(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!switcher.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && switcher.classList.contains("is-open")) {
+        setMenuOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
+  // =========================================
   // INITIALIZE ALL MODULES
   // =========================================
-  prepareStaggeredNames();
   createFallingPetals();
   buildCalendar();
   setupScrollReveals();
 
   startCountdown();
   setupShare();
+  setupLanguageToggle();
+  applyLanguage("gu");
 })();

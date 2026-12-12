@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="gu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Vinit &amp; Hershini — Wedding Invitation</title>
+  <title>વિનીત અને હર્ષિની — લગ્ન આમંત્રણ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Gujarati:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- Splash / Envelope Video Overlay -->
-  <div id="splash-overlay" class="splash-overlay" role="button" tabindex="0" aria-label="Tap to open wedding invitation">
+  <div id="splash-overlay" class="splash-overlay" role="button" tabindex="0" aria-label="લગ્નનું આમંત્રણ ખોલવા માટે ટૅપ કરો" data-i18n-aria="splashAria">
     <div class="splash-stage">
       <video
         id="envelope-video"
@@ -38,7 +38,7 @@
 
       <!-- Tap To Open Prompt -->
       <div id="tap-prompt" class="tap-prompt">
-        <span class="tap-label">TAP TO OPEN</span>
+        <span class="tap-label" data-i18n="tapToOpen">ખોલવા માટે ટૅપ કરો</span>
         <div class="tap-divider" aria-hidden="true">
           <span class="tap-line"></span>
           <span class="tap-diamond">♦</span>
@@ -53,14 +53,72 @@
     <source src="assets/audio/bg-music-a-thousand-years.mp3" type="audio/mpeg" />
   </audio>
 
+  <!-- Floating Language Toggle Control -->
+  <div id="lang-switcher" class="lang-switcher">
+    <button
+      id="lang-trigger"
+      class="lang-trigger"
+      type="button"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-label="ભાષા બદલો"
+      data-i18n-aria="langToggleAria"
+    >
+      <svg class="lang-globe-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M2.5 12h19" />
+        <path d="M12 2.5a14.5 14.5 0 0 1 0 19a14.5 14.5 0 0 1 0-19Z" />
+      </svg>
+      <span id="lang-current-label" class="lang-current-label">ગુજરાતી</span>
+      <svg class="lang-chevron" viewBox="0 0 12 8" width="10" height="7" fill="none" aria-hidden="true">
+        <path d="M1.5 6.5L6 2l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <div id="lang-menu" class="lang-menu" role="menu" aria-label="ભાષા બદલો" data-i18n-aria="langToggleAria">
+      <button
+        type="button"
+        class="lang-option is-active"
+        role="menuitemradio"
+        aria-checked="true"
+        data-lang="gu"
+      >
+        <span class="lang-option-name">ગુજરાતી</span>
+        <span class="lang-option-check" aria-hidden="true">✓</span>
+      </button>
+      <button
+        type="button"
+        class="lang-option"
+        role="menuitemradio"
+        aria-checked="false"
+        data-lang="gu-Latn"
+      >
+        <span class="lang-option-name">Gujarglish</span>
+        <span class="lang-option-check" aria-hidden="true">✓</span>
+      </button>
+      <button
+        type="button"
+        class="lang-option"
+        role="menuitemradio"
+        aria-checked="false"
+        data-lang="en"
+      >
+        <span class="lang-option-name">English</span>
+        <span class="lang-option-check" aria-hidden="true">✓</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Floating Audio Toggle Button -->
   <button
     id="audio-toggle"
     class="audio-toggle"
     type="button"
-    aria-label="Toggle background music"
+    aria-label="સંગીત ચાલુ અથવા બંધ કરો"
     aria-pressed="false"
-    title="Toggle background music"
+    title="સંગીત ચાલુ/બંધ કરો"
+    data-i18n-aria="audioAria"
+    data-i18n-title="audioTitle"
   >
     <svg id="icon-sound-on" class="audio-icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z" />
@@ -92,22 +150,22 @@
 
         <div class="hero-content" id="hero-content">
 
-          <h1 class="couple-name" data-stagger-name="Vinit" aria-label="Vinit">Vinit</h1>
-          <div class="hero-parents reveal-item">S/O of Purushottam Patel and Jayshree Patel</div>
+          <h1 class="couple-name" data-stagger-name="વિનીત" data-i18n-name="groomName" aria-label="વિનીત">વિનીત</h1>
+          <div class="hero-parents reveal-item" data-i18n="groomParents">પુરુષોત્તમ પટેલ અને જયશ્રી પટેલના સુપુત્ર</div>
 
-          <div class="ampersand reveal-item" aria-hidden="true">&amp;</div>
+          <div class="ampersand reveal-item" aria-hidden="true" data-i18n="ampersand">સંગે</div>
 
-          <h1 class="couple-name couple-name-second" data-stagger-name="Hershini" aria-label="Hershini">Hershini</h1>
+          <h1 class="couple-name couple-name-second" data-stagger-name="હર્ષિની" data-i18n-name="brideName" aria-label="હર્ષિની">હર્ષિની</h1>
 
-          <div class="hero-parents reveal-item">D/O of Ashwin Patel and Rasila Patel</div>
-          <div class="hero-family-city reveal-item">BELAGAVI, KARNATAKA</div>
+          <div class="hero-parents reveal-item" data-i18n="brideParents">અશ્વિન પટેલ અને રસીલા પટેલની સુપુત્રી</div>
+          <div class="hero-family-city reveal-item" data-i18n="brideCity">બેલગાવી, કર્ણાટક</div>
 
           <div class="diamond-sep reveal-item" aria-hidden="true">◆</div>
 
           <div class="hero-datetime reveal-item">
-            <span class="hero-weekday">MONDAY</span>
-            <span class="hero-date-main">15 FEBRUARY 2027</span>
-            <span class="hero-time">AT 05:00 PM ONWARDS</span>
+            <span class="hero-weekday" data-i18n="heroWeekday">સોમવાર</span>
+            <span class="hero-date-main" data-i18n="heroDate">૧૫ ફેબ્રુઆરી ૨૦૨૭</span>
+            <span class="hero-time" data-i18n="heroTime">સાંજે ૦૫:૦૦ વાગ્યાથી</span>
           </div>
 
 
@@ -117,7 +175,8 @@
           class="scroll-down-btn"
           type="button"
           data-scroll-target="#our-story"
-          aria-label="Scroll down to Our Story"
+          aria-label="અમારી વાર્તા પર જાઓ"
+          data-i18n-aria="scrollStoryAria"
         >
           <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
             <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -138,35 +197,35 @@
 
         <!-- Faint Rotated Script Watermarks -->
         <div class="story-script-bg" aria-hidden="true">
-          <p class="story-script-line line-1">i love you &bull; i love you &bull; i love you &bull; i love you</p>
-          <p class="story-script-line line-2">forever &amp; always &bull; eternal devotion</p>
-          <p class="story-script-line line-3">i love you &bull; i love you &bull; my whole heart</p>
+          <p class="story-script-line line-1" data-i18n="watermark1">અતૂટ સ્નેહ &bull; અતૂટ સ્નેહ &bull; અતૂટ સ્નેહ &bull; અતૂટ સ્નેહ</p>
+          <p class="story-script-line line-2" data-i18n="watermark2">હંમેશ માટે સંગાથે &bull; અનંત પ્રેમ</p>
+          <p class="story-script-line line-3" data-i18n="watermark3">અતૂટ સ્નેહ &bull; મારા હૃદયપૂર્વક</p>
         </div>
 
         <div class="section-header reveal-on-scroll">
-          <h2 class="section-title">OUR STORY</h2>
+          <h2 class="section-title" data-i18n="ourStoryTitle">અમારી વાર્તા</h2>
         </div>
 
         <div class="polaroid-stack">
           <article class="polaroid-card polaroid-1 reveal-polaroid" style="--tilt: -5deg; --start-x: -28px;">
             <div class="polaroid-frame">
-              <img src="assets/images/photo-1.webp" alt="Where It Began" loading="lazy" />
+              <img src="assets/images/photo-1.webp" alt="જ્યાંથી શરૂઆત થઈ" data-i18n-alt="polaroid1" loading="lazy" />
             </div>
-            <p class="polaroid-caption">Where It Began</p>
+            <p class="polaroid-caption" data-i18n="polaroid1">જ્યાંથી શરૂઆત થઈ</p>
           </article>
 
           <article class="polaroid-card polaroid-2 reveal-polaroid" style="--tilt: 4deg; --start-x: 28px;">
             <div class="polaroid-frame">
-              <img src="assets/images/photo-2.webp" alt="A Timeless Promise" loading="lazy" />
+              <img src="assets/images/photo-2.webp" alt="એક અતૂટ વચન" data-i18n-alt="polaroid2" loading="lazy" />
             </div>
-            <p class="polaroid-caption">A Timeless Promise</p>
+            <p class="polaroid-caption" data-i18n="polaroid2">એક અતૂટ વચન</p>
           </article>
 
           <article class="polaroid-card polaroid-3 reveal-polaroid" style="--tilt: -3deg; --start-x: -22px;">
             <div class="polaroid-frame">
-              <img src="assets/images/photo-3.webp" alt="Forever &amp; Always" loading="lazy" />
+              <img src="assets/images/photo-3.webp" alt="હંમેશ માટે સંગાથે" data-i18n-alt="polaroid3" loading="lazy" />
             </div>
-            <p class="polaroid-caption">Forever &amp; Always</p>
+            <p class="polaroid-caption" data-i18n="polaroid3">હંમેશ માટે સંગાથે</p>
           </article>
         </div>
 
@@ -174,7 +233,8 @@
           class="scroll-down-btn section-next-btn"
           type="button"
           data-scroll-target="#welcome-scroll"
-          aria-label="Scroll down to Welcome Scroll"
+          aria-label="સ્વાગત સંદેશ પર જાઓ"
+          data-i18n-aria="scrollWelcomeAria"
         >
           <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
             <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -195,13 +255,14 @@
 
         <div class="welcome-sticky-stage">
           <!-- Hanging Pull-Down Ribbon + Tassel + Pill Button -->
-          <div id="scroll-pull-trigger" class="scroll-pull-trigger" role="button" tabindex="0" aria-expanded="false" aria-label="Pull down to unroll welcome scroll">
+          <div id="scroll-pull-trigger" class="scroll-pull-trigger" role="button" tabindex="0" aria-expanded="false" aria-label="સ્વાગત પત્ર ખોલવા માટે નીચે ખેંચો" data-i18n-aria="pullTriggerAria">
             <div class="hanging-sway">
               <div class="hanging-cord"></div>
               <div class="tassel-wrap">
                 <img
                   src="assets/images/Ivory-Floral-Tassel-Ornament.webp"
-                  alt="Floral Tassel Ornament"
+                  alt="ફૂલોનું તોરણ"
+                  data-i18n-alt="tasselAlt"
                   class="tassel-img"
                 />
               </div>
@@ -209,7 +270,7 @@
                 <svg class="pull-arrow" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true">
                   <path d="M7 1v9M3 7l4 4 4-4" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span class="pull-pill-text">PULL DOWN</span>
+                <span class="pull-pill-text" data-i18n="pullDown">નીચે ખેંચો</span>
                 <svg class="pull-arrow" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true">
                   <path d="M7 1v9M3 7l4 4 4-4" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -234,8 +295,8 @@
                 <span class="p-corner p-br" aria-hidden="true"></span>
 
                 <div id="parchment-message" class="parchment-message">
-                  <h2 class="welcome-script">Welcome <span class="welcome-heart">♡</span></h2>
-                  <p class="welcome-copy" lang="gu">
+                  <h2 class="welcome-script" data-i18n-html="welcomeHeading">સુસ્વાગતમ <span class="welcome-heart">♡</span></h2>
+                  <p class="welcome-copy" data-i18n="welcomeCopy">
                     તમારી હાજરી અમારા ખાસ દિવસમાં હૂંફ અને આનંદ ઉમેરે છે. અમે સાથે મળીને આ સુંદર નવા અધ્યાયની શરૂઆત કરી રહ્યા છીએ ત્યારે તમે અમારી સાથે છો તે જાણીને અમને ખરેખર ખૂબ આનંદ થાય છે.
                   </p>
                 </div>
@@ -251,9 +312,9 @@
       </section>
 
       <!-- 4. WEDDING SCHEDULE SECTION -->
-      <section id="schedule" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">MANDAVO</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mandavo.webp" alt="Ganesh Pooja" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">13 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">08:00 AM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#mamera" aria-label="Next section">⌄</button></section>
-<section id="mamera" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">MAMERA</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mamera.webp" alt="Traditional maternal family gifts" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">13 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">03:00 PM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#jaan" aria-label="Next section">⌄</button></section>
-<section id="jaan" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle">TIMELINE OF EVENTS</p><h2 class="section-title">JAAN PRASTHAN</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-jaan-webp.png" alt="Decorated wedding bus travelling from Chhatrapati Sambhajinagar to Belagavi" loading="lazy"><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">13 FEBRUARY 2027</p><div class="event-page-ornament">◆</div><p class="event-page-date" style="font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">10:00 PM</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#venue" aria-label="Next section">⌄</button></section>
+      <section id="schedule" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle" data-i18n="eventsSubtitle">માંગલિક પ્રસંગો</p><h2 class="section-title" data-i18n="mandavoTitle">માંડવો</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mandavo.webp" alt="ગણેશ પૂજન અને માંડવો" data-i18n-alt="mandavoAlt" loading="lazy"><p class="event-page-date" data-i18n="eventsDate">૧૩ ફેબ્રુઆરી ૨૦૨૭</p><div class="event-page-ornament">◆</div><p class="event-page-date" data-i18n="mandavoTime">સવારે ૦૮:૦૦ કલાકે</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#mamera" aria-label="આગળનો પ્રસંગ" data-i18n-aria="nextSectionAria">⌄</button></section>
+<section id="mamera" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle" data-i18n="eventsSubtitle">માંગલિક પ્રસંગો</p><h2 class="section-title" data-i18n="mameraTitle">મામેરું</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-mamera.webp" alt="પરંપરાગત મામેરું" data-i18n-alt="mameraAlt" loading="lazy"><p class="event-page-date" data-i18n="eventsDate">૧૩ ફેબ્રુઆરી ૨૦૨૭</p><div class="event-page-ornament">◆</div><p class="event-page-date" data-i18n="mameraTime">બપોરે ૦૩:૦૦ કલાકે</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#jaan" aria-label="આગળનો પ્રસંગ" data-i18n-aria="nextSectionAria">⌄</button></section>
+<section id="jaan" class="wedding-event-page"><div class="event-page-inner"><p class="section-subtitle" data-i18n="eventsSubtitle">માંગલિક પ્રસંગો</p><h2 class="section-title" data-i18n="jaanTitle">જાન પ્રસ્થાન</h2><div class="event-page-ornament">❦</div><img class="event-page-art" src="assets/images/event-jaan-webp.png" alt="છત્રપતિ સંભાજીનગરથી બેલગાવી જતી શણગારેલી જાન બસ" data-i18n-alt="jaanAlt" loading="lazy"><p class="event-page-date" data-i18n="eventsDate">૧૩ ફેબ્રુઆરી ૨૦૨૭</p><div class="event-page-ornament">◆</div><p class="event-page-date" data-i18n="jaanTime">રાત્રે ૧૦:૦૦ કલાકે</p></div><button class="scroll-down-btn section-next-btn" type="button" data-scroll-target="#venue" aria-label="આગળનો વિભાગ" data-i18n-aria="nextSectionAria">⌄</button></section>
 
       <!-- 5. VENUE & DIRECTIONS SECTION -->
       <section id="venue" class="section-venue">
@@ -267,18 +328,19 @@
         </div>
 
         <div class="venue-inner reveal-on-scroll">
-          <p class="section-subtitle">WHERE WE UNITE</p>
-          <h2 class="section-title venue-title">OUR VENUE</h2>
-          <p class="venue-directions-label">CELEBRATION VENUES &amp; DIRECTIONS</p>
-          <div class="venue-stop"><p class="venue-directions-label">MANDAVO &amp; MAMERA</p><h3 class="venue-mahal-name">PATIDAR BHAVAN</h3><p class="venue-address">Chhatrapati Sambhajinagar</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Patidar+Bhavan+Chhatrapati+Sambhajinagar" target="_blank" rel="noopener noreferrer">GET DIRECTIONS</a></div>
-          <div class="venue-stop"><p class="venue-directions-label">WEDDING</p><h3 class="venue-mahal-name">SHOONYA RESORT</h3><p class="venue-address">Belagavi, Karnataka</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Shoonya+Resort+Belagavi" target="_blank" rel="noopener noreferrer">GET DIRECTIONS</a></div>
+          <p class="section-subtitle" data-i18n="venueSubtitle">શુભ મિલન સ્થળ</p>
+          <h2 class="section-title venue-title" data-i18n="venueTitle">પ્રસંગ સ્થળ</h2>
+          <p class="venue-directions-label" data-i18n="venueDirectionsHeading">પ્રસંગ સ્થળ અને દિશાનિર્દેશ</p>
+          <div class="venue-stop"><p class="venue-directions-label" data-i18n="venueStop1Label">માંડવો અને મામેરું</p><h3 class="venue-mahal-name" data-i18n="venueStop1Name">પાટીદાર ભવન</h3><p class="venue-address" data-i18n="venueStop1Address">છત્રપતિ સંભાજીનગર</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Patidar+Bhavan+Chhatrapati+Sambhajinagar" target="_blank" rel="noopener noreferrer" data-i18n="getDirections">દિશા મેળવો</a></div>
+          <div class="venue-stop"><p class="venue-directions-label" data-i18n="venueStop2Label">શુભ લગ્ન</p><h3 class="venue-mahal-name" data-i18n="venueStop2Name">શૂન્ય રિસોર્ટ</h3><p class="venue-address" data-i18n="venueStop2Address">બેલગાવી, કર્ણાટક</p><a class="directions-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Shoonya+Resort+Belagavi" target="_blank" rel="noopener noreferrer" data-i18n="getDirections">દિશા મેળવો</a></div>
         </div>
 
         <button
           class="scroll-down-btn section-next-btn"
           type="button"
           data-scroll-target="#calendar"
-          aria-label="Scroll down to Calendar"
+          aria-label="કૅલેન્ડર પર જાઓ"
+          data-i18n-aria="scrollCalendarAria"
         >
           <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
             <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -298,14 +360,14 @@
         </div>
 
         <div id="calendar-card" class="calendar-card reveal-blur">
-          <p class="calendar-eyebrow">MARK YOUR CALENDAR</p>
-          <h2 class="calendar-heading">THE DATE</h2>
+          <p class="calendar-eyebrow" data-i18n="calendarEyebrow">તારીખ નોંધી રાખશો</p>
+          <h2 class="calendar-heading" data-i18n="calendarHeading">શુભ તારીખ</h2>
 
           <div class="calendar-grid-box" id="calendar-grid-box">
-            <span class="calendar-month">FEBRUARY 2027</span>
+            <span class="calendar-month" data-i18n="calendarMonth">ફેબ્રુઆરી ૨૦૨૭</span>
 
-            <div class="calendar-weekdays" aria-hidden="true">
-              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            <div class="calendar-weekdays" id="calendar-weekdays" aria-hidden="true">
+              <span>ર</span><span>સો</span><span>મં</span><span>બુ</span><span>ગુ</span><span>શુ</span><span>શ</span>
             </div>
 
             <div class="calendar-days" id="calendar-days">
@@ -330,7 +392,8 @@
           class="scroll-down-btn section-next-btn"
           type="button"
           data-scroll-target="#countdown"
-          aria-label="Scroll down to countdown"
+          aria-label="કાઉન્ટડાઉન પર જાઓ"
+          data-i18n-aria="scrollCountdownAria"
         >
           <svg viewBox="0 0 16 10" width="14" height="9" fill="none" aria-hidden="true">
             <path d="M1.5 1.5 L8 8 L14.5 1.5" stroke="#C8195E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -352,13 +415,13 @@
         </div>
 
         <div class="countdown-inner reveal-on-scroll">
-          <h2 class="countdown-title">THE COUNTDOWN<br />BEGINS</h2>
+          <h2 class="countdown-title" data-i18n-html="countdownTitle">શુભ ઘડીની<br />પ્રતીક્ષા</h2>
 
           <div class="countdown-grid" role="timer" aria-live="polite">
-            <div class="countdown-unit"><span id="cd-months" class="cd-num">00</span><span class="cd-label">MONTHS</span></div>
-            <div class="countdown-unit"><span id="cd-weeks" class="cd-num">00</span><span class="cd-label">WEEKS</span></div>
-            <div class="countdown-unit"><span id="cd-days" class="cd-num">00</span><span class="cd-label">DAYS</span></div>
-            <div class="countdown-unit"><span id="cd-hours" class="cd-num">00</span><span class="cd-label">HOURS</span></div>
+            <div class="countdown-unit"><span id="cd-months" class="cd-num">૦૦</span><span class="cd-label" data-i18n="cdMonths">મહિના</span></div>
+            <div class="countdown-unit"><span id="cd-weeks" class="cd-num">૦૦</span><span class="cd-label" data-i18n="cdWeeks">અઠવાડિયાં</span></div>
+            <div class="countdown-unit"><span id="cd-days" class="cd-num">૦૦</span><span class="cd-label" data-i18n="cdDays">દિવસો</span></div>
+            <div class="countdown-unit"><span id="cd-hours" class="cd-num">૦૦</span><span class="cd-label" data-i18n="cdHours">કલાક</span></div>
           </div>
         </div>
       </section>
@@ -366,26 +429,28 @@
       <!-- 9. FOOTER SECTION -->
       <footer class="section-footer">
         <div class="footer-inner">
-          <p class="footer-eyebrow">WITH LOVE &amp; GRATITUDE</p>
+          <p class="footer-eyebrow" data-i18n="footerEyebrow">સ્નેહ અને આભાર સહ</p>
           <div class="footer-brand">
             <span class="footer-monogram" aria-hidden="true">
               <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
                 <path d="M18 30C18 30 6 22 6 13.5C6 9.5 9.2 6.5 13 6.5C15.4 6.5 17.2 7.7 18 9.2C18.8 7.7 20.6 6.5 23 6.5C26.8 6.5 30 9.5 30 13.5C30 22 18 30 18 30Z" stroke="#FAF3E4" stroke-width="1.8" />
               </svg>
             </span>
-            <span class="footer-couple">Vinit &amp; Hershini</span>
+            <span class="footer-couple" data-i18n="footerCouple">વિનીત અને હર્ષિની</span>
           </div>
-          <p class="footer-tagline">
-            Purushottam Manjibhai Chauhan<br />
-            Romit  Purushottambhai Chauhan<br />
+          <p class="footer-tagline" data-i18n-html="footerTagline">
+            પુરુષોત્તમ મનજીભાઈ ચૌહાણ<br />
+            રોમિત પુરુષોત્તમભાઈ ચૌહાણ<br />
           </p>
 
           <div class="footer-actions">
             <a
               href="#hero"
               class="footer-circle-link"
-              aria-label="Back to top"
-              title="Back to top"
+              aria-label="ઉપર જાઓ"
+              title="ઉપર જાઓ"
+              data-i18n-aria="backToTop"
+              data-i18n-title="backToTop"
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 15l-6-6-6 6" />
@@ -395,8 +460,10 @@
               id="share-invite-btn"
               type="button"
               class="footer-circle-link"
-              aria-label="Share wedding invitation"
-              title="Share invitation"
+              aria-label="લગ્નનું આમંત્રણ શેર કરો"
+              title="આમંત્રણ શેર કરો"
+              data-i18n-aria="shareAria"
+              data-i18n-title="shareTitle"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="18" cy="5" r="3" />

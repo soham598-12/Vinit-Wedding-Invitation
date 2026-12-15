@@ -1961,7 +1961,8 @@ html.js-ready .calendar-card.is-visible {
 .hero-content .ampersand { margin: 12px 0; }
 .hero-content .couple-name-second { margin-bottom: 0; }
 
-.wedding-event-page{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:45px 18px 85px;box-sizing:border-box;background-color:#faf0df;text-align:center}.event-page-inner{position:relative;z-index:10;width:min(100%,560px);padding:32px 14px;border:1px solid #e7b6c4;border-radius:26px;background:rgba(255,245,239,.72)}.event-page-art{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;margin:12px auto 24px;border-radius:24px}.event-page-date{font-family:Georgia,serif;color:#485d40;font-size:clamp(16px,4vw,24px);letter-spacing:.12em;margin:12px 0}.event-page-ornament{color:#c8195e;font-size:24px;margin:12px}.wedding-event-page .section-title{font-size:clamp(24px,6vw,40px);margin:20px 0}.wedding-event-page .section-next-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%)}
+.wedding-event-page{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:45px 18px 85px;box-sizing:border-box;background-color:#faf0df;text-align:center}.event-page-inner{position:relative;z-index:10;width:min(100%,560px);padding:28px 14px;border:1px solid #e7b6c4;border-radius:26px;background:rgba(255,245,239,.72)}.event-page-art{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;margin:10px auto 18px;border-radius:24px}.event-page-date{font-family:Georgia,serif;color:#485d40;font-size:clamp(16px,4vw,24px);letter-spacing:.12em;margin:8px 0}.event-page-ornament{color:#c8195e;font-size:22px;margin:8px}.wedding-event-page .section-title{font-size:clamp(24px,6vw,40px);margin:14px 0}.wedding-event-page .section-next-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%)}
+.event-page-location{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:7px 15px;border-radius:999px;border:1px solid rgba(184,150,62,.42);background:rgba(250,243,228,.92);font-family:var(--font-serif);font-size:clamp(13.5px,3.6vw,16.5px);font-weight:600;color:var(--primary-dark);line-height:1.4;max-width:94%}.event-loc-icon{color:var(--primary);flex-shrink:0}
 .venue-stop { display:flex; flex-direction:column; align-items:center; margin: 12px 0 18px; }
 .venue-stop .venue-address { margin-bottom:10px; }
 .venue-stop .directions-btn { margin-top:0; }
@@ -2130,6 +2131,7 @@ html[lang="gu"] .footer-eyebrow,
 html[lang="gu"] .footer-tagline,
 html[lang="gu"] .footer-note,
 html[lang="gu"] .event-page-date,
+html[lang="gu"] .event-page-location,
 html[lang="gu"] .polaroid-caption {
   font-family: "Noto Sans Gujarati", "Gujarati Sangam MN", sans-serif;
   letter-spacing: 0.01em;

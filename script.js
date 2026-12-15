@@ -24,6 +24,8 @@
       pageTitle: "વિનીત અને હર્ષિની — લગ્ન આમંત્રણ",
       splashAria: "લગ્નનું આમંત્રણ ખોલવા માટે ટૅપ કરો",
       tapToOpen: "ખોલવા માટે ટૅપ કરો",
+      skipEnvelope: "છોડો →",
+      skipEnvelopeAria: "એનિમેશન છોડીને આગળ વધો",
       langToggleAria: "ભાષા બદલો",
       audioAria: "સંગીત ચાલુ અથવા બંધ કરો",
       audioTitle: "સંગીત ચાલુ/બંધ કરો",
@@ -111,6 +113,8 @@
       pageTitle: "Vinit ane Hershini — Lagn Aamantran",
       splashAria: "Lagn nu aamantran kholva mate tap karo",
       tapToOpen: "KHOLVA MATE TAP KARO",
+      skipEnvelope: "Skip →",
+      skipEnvelopeAria: "Animation chhodine aagal vadho",
       langToggleAria: "Bhasha badlo",
       audioAria: "Sangeet chalu ke bandh karo",
       audioTitle: "Sangeet chalu/bandh karo",
@@ -199,6 +203,8 @@
       pageTitle: "Vinit & Hershini — Wedding Invitation",
       splashAria: "Tap to open wedding invitation",
       tapToOpen: "TAP TO OPEN",
+      skipEnvelope: "Skip →",
+      skipEnvelopeAria: "Skip envelope animation",
       langToggleAria: "Switch language",
       audioAria: "Toggle background music",
       audioTitle: "Toggle background music",
@@ -321,18 +327,32 @@
   }
 
   // =========================================
-  // 2. SPLASH ENVELOPE VIDEO & AUDIO UNLOCK
+  // 2. SPLASH ENVELOPE STATE MACHINE & AUDIO UNLOCK
+  //    State lifecycle: CLOSED -> OPENING -> OPENED
   // =========================================
+  const ENVELOPE_STATE = {
+    CLOSED: "CLOSED",
+    OPENING: "OPENING",
+    OPENED: "OPENED"
+  };
+
   const splashOverlay = document.getElementById("splash-overlay");
+  const splashStage = document.getElementById("splash-stage");
   const envelopeVideo = document.getElementById("envelope-video");
+  const skipEnvelopeBtn = document.getElementById("skip-envelope-btn");
   const heroContent = document.getElementById("hero-content");
   const bgMusic = document.getElementById("bg-music");
   const audioToggle = document.getElementById("audio-toggle");
   const iconSoundOn = document.getElementById("icon-sound-on");
   const iconSoundOff = document.getElementById("icon-sound-off");
 
-  let splashOpened = false;
+  let envelopeState = ENVELOPE_STATE.CLOSED;
   let musicPlaying = false;
+  let startStallTimer = null;
+  let midPlayStallTimer = null;
+  let hardMaxTimer = null;
+  let fallback2DTimer = null;
+  let fallbackTriggered = false;
 
   function updateAudioUI(playing) {
     musicPlaying = playing;
@@ -382,65 +402,174 @@
     });
   }
 
-  let splashFallbackTimer = null;
+  function onVideoEnded() {
+    completeEnvelopeOpening();
+  }
 
-  function finishSplashTransition() {
-    if (splashFallbackTimer) {
-      clearTimeout(splashFallbackTimer);
-      splashFallbackTimer = null;
+  function onVideoError() {
+    triggerFallback2DOpen();
+  }
+
+  function onVideoTimeUpdate() {
+    if (envelopeState !== ENVELOPE_STATE.OPENING || !envelopeVideo) return;
+    if (envelopeVideo.currentTime > 0.04 && startStallTimer) {
+      clearTimeout(startStallTimer);
+      startStallTimer = null;
     }
+    if (midPlayStallTimer) {
+      clearTimeout(midPlayStallTimer);
+    }
+    midPlayStallTimer = setTimeout(() => {
+      if (envelopeState === ENVELOPE_STATE.OPENING) {
+        triggerFallback2DOpen();
+      }
+    }, 1600);
+  }
+
+  function clearVideoWatchdogs() {
+    if (startStallTimer) {
+      clearTimeout(startStallTimer);
+      startStallTimer = null;
+    }
+    if (midPlayStallTimer) {
+      clearTimeout(midPlayStallTimer);
+      midPlayStallTimer = null;
+    }
+    if (envelopeVideo) {
+      envelopeVideo.removeEventListener("ended", onVideoEnded);
+      envelopeVideo.removeEventListener("error", onVideoError);
+      envelopeVideo.removeEventListener("timeupdate", onVideoTimeUpdate);
+    }
+  }
+
+  function clearEnvelopeLifecycle() {
+    clearVideoWatchdogs();
+    if (hardMaxTimer) {
+      clearTimeout(hardMaxTimer);
+      hardMaxTimer = null;
+    }
+    if (fallback2DTimer) {
+      clearTimeout(fallback2DTimer);
+      fallback2DTimer = null;
+    }
+  }
+
+  function unlockScrolling() {
+    document.documentElement.classList.remove("is-splash-locked");
     document.body.classList.remove("splash-locked");
+  }
+
+  function completeEnvelopeOpening() {
+    if (envelopeState === ENVELOPE_STATE.OPENED) return;
+    envelopeState = ENVELOPE_STATE.OPENED;
+    clearEnvelopeLifecycle();
+    unlockScrolling();
+
     if (heroContent) {
       setTimeout(() => {
         heroContent.classList.add("is-active");
-      }, prefersReducedMotion ? 0 : 180);
+      }, prefersReducedMotion ? 0 : 150);
     }
-    if (!splashOverlay || splashOverlay.classList.contains("is-fading")) return;
-    splashOverlay.classList.add("is-fading");
-    setTimeout(() => {
-      splashOverlay.style.display = "none";
-      if (envelopeVideo) {
-        try {
-          envelopeVideo.pause();
-        } catch (_) {
-          // Ignore pause failure on hidden video
+
+    if (splashOverlay) {
+      splashOverlay.dataset.state = ENVELOPE_STATE.OPENED;
+      splashOverlay.classList.add("is-fading");
+      setTimeout(() => {
+        splashOverlay.style.display = "none";
+        if (envelopeVideo) {
+          try {
+            envelopeVideo.pause();
+          } catch (_) {
+            // Ignore pause failure on hidden video
+          }
         }
+      }, prefersReducedMotion ? 40 : 980);
+    }
+  }
+
+  function triggerFallback2DOpen() {
+    if (envelopeState !== ENVELOPE_STATE.OPENING || fallbackTriggered) return;
+    fallbackTriggered = true;
+    clearVideoWatchdogs();
+
+    if (envelopeVideo) {
+      try {
+        envelopeVideo.pause();
+      } catch (_) {
+        // Ignore pause errors
       }
-    }, prefersReducedMotion ? 50 : 1150);
+    }
+
+    if (splashStage && !prefersReducedMotion) {
+      splashStage.classList.add("is-fallback-2d");
+      fallback2DTimer = setTimeout(completeEnvelopeOpening, 1050);
+    } else {
+      completeEnvelopeOpening();
+    }
   }
 
   function handleSplashOpen() {
-    if (splashOpened) return;
-    splashOpened = true;
+    // Ignore repeated taps once OPENING or OPENED to avoid corrupting state
+    if (envelopeState !== ENVELOPE_STATE.CLOSED) return;
+    envelopeState = ENVELOPE_STATE.OPENING;
+
     if (splashOverlay) {
+      splashOverlay.dataset.state = ENVELOPE_STATE.OPENING;
       splashOverlay.classList.add("is-playing");
     }
+
+    // Trigger music synchronously from the user's tap gesture (Safari user-activation rule)
     startMusic();
 
-    if (envelopeVideo && !prefersReducedMotion) {
-      try {
-        envelopeVideo.currentTime = 0;
-        const playPromise = envelopeVideo.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            finishSplashTransition();
-          });
+    if (prefersReducedMotion || !envelopeVideo) {
+      completeEnvelopeOpening();
+      return;
+    }
+
+    // Hard bounded completion timeout (video is ~6.0s; guarantees OPENED is always reached)
+    hardMaxTimer = setTimeout(completeEnvelopeOpening, 6800);
+
+    try {
+      // Safari/WebKit requires muted + playsInline properties set cleanly before play(), without pre-seek deadlock
+      envelopeVideo.muted = true;
+      envelopeVideo.defaultMuted = true;
+      envelopeVideo.playsInline = true;
+
+      envelopeVideo.addEventListener("ended", onVideoEnded, { once: true });
+      envelopeVideo.addEventListener("error", onVideoError, { once: true });
+      envelopeVideo.addEventListener("timeupdate", onVideoTimeUpdate);
+
+      // Watchdog for iOS Low Power Mode / blocked autoplay / initial stall
+      startStallTimer = setTimeout(() => {
+        if (
+          envelopeState === ENVELOPE_STATE.OPENING &&
+          (envelopeVideo.paused || envelopeVideo.currentTime < 0.04 || envelopeVideo.readyState < 2)
+        ) {
+          triggerFallback2DOpen();
         }
-        envelopeVideo.addEventListener("ended", finishSplashTransition, { once: true });
-        envelopeVideo.addEventListener("error", finishSplashTransition, { once: true });
-        // Safety fallback in case video stalls or network is slow
-        splashFallbackTimer = setTimeout(finishSplashTransition, 2600);
-      } catch (_) {
-        finishSplashTransition();
+      }, 1200);
+
+      const playPromise = envelopeVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          triggerFallback2DOpen();
+        });
       }
-    } else {
-      finishSplashTransition();
+    } catch (_) {
+      triggerFallback2DOpen();
     }
   }
 
   if (splashOverlay) {
+    splashOverlay.dataset.state = ENVELOPE_STATE.CLOSED;
+    document.documentElement.classList.add("is-splash-locked");
     document.body.classList.add("splash-locked");
-    splashOverlay.addEventListener("click", handleSplashOpen);
+
+    splashOverlay.addEventListener("click", (e) => {
+      if (skipEnvelopeBtn && skipEnvelopeBtn.contains(e.target)) return;
+      handleSplashOpen();
+    });
+
     splashOverlay.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -448,13 +577,23 @@
       }
     });
 
+    if (skipEnvelopeBtn) {
+      skipEnvelopeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (envelopeState === ENVELOPE_STATE.CLOSED) {
+          startMusic();
+        }
+        completeEnvelopeOpening();
+      });
+    }
+
     // Pre-buffer envelope video gently after critical page load completes
     window.addEventListener(
       "load",
       () => {
         if (
           envelopeVideo &&
-          !splashOpened &&
+          envelopeState === ENVELOPE_STATE.CLOSED &&
           !(navigator.connection && navigator.connection.saveData)
         ) {
           envelopeVideo.preload = "auto";
@@ -462,8 +601,11 @@
       },
       { once: true }
     );
-  } else if (heroContent) {
-    heroContent.classList.add("is-active");
+  } else {
+    unlockScrolling();
+    if (heroContent) {
+      heroContent.classList.add("is-active");
+    }
   }
 
   // =========================================

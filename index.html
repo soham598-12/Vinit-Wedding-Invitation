@@ -17,13 +17,14 @@
 <body>
   <!-- Splash / Envelope Video Overlay -->
   <div id="splash-overlay" class="splash-overlay" role="button" tabindex="0" aria-label="લગ્નનું આમંત્રણ ખોલવા માટે ટૅપ કરો" data-i18n-aria="splashAria">
-    <div class="splash-stage">
+    <div id="splash-stage" class="splash-stage">
       <video
         id="envelope-video"
         class="envelope-video"
-        src="assets/video/PinkBlossom-envelope.mp4#t=0.001"
+        src="assets/video/PinkBlossom-envelope.mp4"
         poster="assets/images/PinkBlossom-envelope-poster.webp"
         playsinline
+        webkit-playsinline
         muted
         preload="metadata"
       ></video>
@@ -47,6 +48,16 @@
           <span class="tap-line"></span>
         </div>
       </div>
+
+      <!-- Discreet Skip Animation Fallback -->
+      <button
+        id="skip-envelope-btn"
+        class="skip-envelope-btn"
+        type="button"
+        aria-label="એનિમેશન છોડીને આગળ વધો"
+        data-i18n-aria="skipEnvelopeAria"
+        data-i18n="skipEnvelope"
+      >છોડો →</button>
     </div>
   </div>
 

@@ -1,6 +1,11 @@
 (() => {
+  document.documentElement.classList.add("js-ready");
+
   // Configurable Wedding Target Date
   const WEDDING_TARGET_DATE = new Date("2027-02-15T17:00:00+05:30");
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // =========================================
   // 0. INTERNATIONALIZATION (GUJARATI DEFAULT)
@@ -331,6 +336,7 @@
 
   function updateAudioUI(playing) {
     musicPlaying = playing;
+    if (!audioToggle || !iconSoundOn || !iconSoundOff) return;
     audioToggle.classList.toggle("is-playing", playing);
     audioToggle.setAttribute("aria-pressed", String(playing));
     iconSoundOn.classList.toggle("hidden", !playing);
@@ -339,54 +345,94 @@
 
   function startMusic() {
     if (!bgMusic) return;
-    bgMusic.volume = 0.45;
-    const promise = bgMusic.play();
-    if (promise && typeof promise.then === "function") {
-      promise
-        .then(() => updateAudioUI(true))
-        .catch(() => updateAudioUI(false));
+    try {
+      bgMusic.volume = 0.45;
+      const promise = bgMusic.play();
+      if (promise && typeof promise.then === "function") {
+        promise
+          .then(() => updateAudioUI(true))
+          .catch(() => updateAudioUI(false));
+      } else {
+        updateAudioUI(!bgMusic.paused);
+      }
+    } catch (_) {
+      updateAudioUI(false);
     }
   }
 
-  audioToggle.addEventListener("click", () => {
-    if (!bgMusic) return;
-    if (musicPlaying) {
-      bgMusic.pause();
-      updateAudioUI(false);
-    } else {
-      startMusic();
-    }
-  });
+  if (bgMusic) {
+    bgMusic.addEventListener("error", () => updateAudioUI(false));
+    bgMusic.addEventListener("pause", () => updateAudioUI(false));
+    bgMusic.addEventListener("play", () => updateAudioUI(true));
+  }
+
+  if (audioToggle) {
+    audioToggle.addEventListener("click", () => {
+      if (!bgMusic) return;
+      if (musicPlaying) {
+        try {
+          bgMusic.pause();
+        } catch (_) {
+          // Ignore audio pause errors
+        }
+        updateAudioUI(false);
+      } else {
+        startMusic();
+      }
+    });
+  }
+
+  let splashFallbackTimer = null;
 
   function finishSplashTransition() {
+    if (splashFallbackTimer) {
+      clearTimeout(splashFallbackTimer);
+      splashFallbackTimer = null;
+    }
+    document.body.classList.remove("splash-locked");
+    if (heroContent) {
+      setTimeout(() => {
+        heroContent.classList.add("is-active");
+      }, prefersReducedMotion ? 0 : 180);
+    }
     if (!splashOverlay || splashOverlay.classList.contains("is-fading")) return;
     splashOverlay.classList.add("is-fading");
-    document.body.classList.remove("splash-locked");
-    setTimeout(() => {
-      heroContent.classList.add("is-active");
-    }, 260);
     setTimeout(() => {
       splashOverlay.style.display = "none";
-    }, 1400);
+      if (envelopeVideo) {
+        try {
+          envelopeVideo.pause();
+        } catch (_) {
+          // Ignore pause failure on hidden video
+        }
+      }
+    }, prefersReducedMotion ? 50 : 1150);
   }
 
   function handleSplashOpen() {
     if (splashOpened) return;
     splashOpened = true;
-    splashOverlay.classList.add("is-playing");
+    if (splashOverlay) {
+      splashOverlay.classList.add("is-playing");
+    }
     startMusic();
 
-    if (envelopeVideo) {
-      envelopeVideo.currentTime = 0;
-      const playPromise = envelopeVideo.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          finishSplashTransition();
-        });
+    if (envelopeVideo && !prefersReducedMotion) {
+      try {
+        envelopeVideo.currentTime = 0;
+        const playPromise = envelopeVideo.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            finishSplashTransition();
+          });
+        }
+        envelopeVideo.addEventListener("ended", finishSplashTransition, { once: true });
+        envelopeVideo.addEventListener("error", finishSplashTransition, { once: true });
+        // Safety fallback in case video stalls or network is slow
+        splashFallbackTimer = setTimeout(finishSplashTransition, 2600);
+      } catch (_) {
+        finishSplashTransition();
       }
-      envelopeVideo.addEventListener("ended", finishSplashTransition, { once: true });
-      // Safety fallback in case video stalls or finishes cleanly around ~2.6s
-      setTimeout(finishSplashTransition, 2600);
     } else {
       finishSplashTransition();
     }
@@ -401,6 +447,23 @@
         handleSplashOpen();
       }
     });
+
+    // Pre-buffer envelope video gently after critical page load completes
+    window.addEventListener(
+      "load",
+      () => {
+        if (
+          envelopeVideo &&
+          !splashOpened &&
+          !(navigator.connection && navigator.connection.saveData)
+        ) {
+          envelopeVideo.preload = "auto";
+        }
+      },
+      { once: true }
+    );
+  } else if (heroContent) {
+    heroContent.classList.add("is-active");
   }
 
   // =========================================
@@ -408,7 +471,7 @@
   // =========================================
   function createFallingPetals() {
     const layer = document.getElementById("petals-layer");
-    if (!layer) return;
+    if (!layer || prefersReducedMotion) return;
 
     const petalConfigs = [
       { left: 3, size: 14, drift: 16, dur: 11, delay: 0.2 },
@@ -428,6 +491,43 @@
     ];
 
     const svgNS = "http://www.w3.org/2000/svg";
+    const templateSvg = document.createElementNS(svgNS, "svg");
+    templateSvg.setAttribute("viewBox", "0 0 24 32");
+    templateSvg.setAttribute("width", "100%");
+    templateSvg.setAttribute("height", "100%");
+    templateSvg.setAttribute("fill", "none");
+
+    const p1 = document.createElementNS(svgNS, "path");
+    p1.setAttribute("d", "M12 2 C6 7, 3 17, 12 30 C21 17, 18 7, 12 2 Z");
+    p1.setAttribute("fill", "#C8195E");
+    p1.setAttribute("fill-opacity", "0.75");
+    p1.setAttribute("stroke", "#8B1848");
+    p1.setAttribute("stroke-width", "0.7");
+
+    const p2 = document.createElementNS(svgNS, "path");
+    p2.setAttribute("d", "M12 4 C11 11, 10 19, 12 28");
+    p2.setAttribute("stroke", "#8B1848");
+    p2.setAttribute("stroke-width", "0.6");
+    p2.setAttribute("stroke-linecap", "round");
+    p2.setAttribute("opacity", "0.8");
+
+    const p3 = document.createElementNS(svgNS, "path");
+    p3.setAttribute("d", "M12 11 Q8 14 6 17");
+    p3.setAttribute("stroke", "#8B1848");
+    p3.setAttribute("stroke-width", "0.45");
+    p3.setAttribute("stroke-linecap", "round");
+    p3.setAttribute("opacity", "0.6");
+
+    const p4 = document.createElementNS(svgNS, "path");
+    p4.setAttribute("d", "M12 16 Q16 19 18 22");
+    p4.setAttribute("stroke", "#8B1848");
+    p4.setAttribute("stroke-width", "0.45");
+    p4.setAttribute("stroke-linecap", "round");
+    p4.setAttribute("opacity", "0.6");
+
+    templateSvg.append(p1, p2, p3, p4);
+
+    const fragment = document.createDocumentFragment();
     petalConfigs.forEach((cfg) => {
       const wrap = document.createElement("div");
       wrap.className = "petal";
@@ -437,56 +537,37 @@
       wrap.style.setProperty("--drift", `${cfg.drift}px`);
       wrap.style.setProperty("--dur", `${cfg.dur}s`);
       wrap.style.setProperty("--delay", `${cfg.delay}s`);
-
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("viewBox", "0 0 24 32");
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-      svg.setAttribute("fill", "none");
-
-      const p1 = document.createElementNS(svgNS, "path");
-      p1.setAttribute("d", "M12 2 C6 7, 3 17, 12 30 C21 17, 18 7, 12 2 Z");
-      p1.setAttribute("fill", "#C8195E");
-      p1.setAttribute("fill-opacity", "0.75");
-      p1.setAttribute("stroke", "#8B1848");
-      p1.setAttribute("stroke-width", "0.7");
-
-      const p2 = document.createElementNS(svgNS, "path");
-      p2.setAttribute("d", "M12 4 C11 11, 10 19, 12 28");
-      p2.setAttribute("stroke", "#8B1848");
-      p2.setAttribute("stroke-width", "0.6");
-      p2.setAttribute("stroke-linecap", "round");
-      p2.setAttribute("opacity", "0.8");
-
-      const p3 = document.createElementNS(svgNS, "path");
-      p3.setAttribute("d", "M12 11 Q8 14 6 17");
-      p3.setAttribute("stroke", "#8B1848");
-      p3.setAttribute("stroke-width", "0.45");
-      p3.setAttribute("stroke-linecap", "round");
-      p3.setAttribute("opacity", "0.6");
-
-      const p4 = document.createElementNS(svgNS, "path");
-      p4.setAttribute("d", "M12 16 Q16 19 18 22");
-      p4.setAttribute("stroke", "#8B1848");
-      p4.setAttribute("stroke-width", "0.45");
-      p4.setAttribute("stroke-linecap", "round");
-      p4.setAttribute("opacity", "0.6");
-
-      svg.append(p1, p2, p3, p4);
-      wrap.appendChild(svg);
-      layer.appendChild(wrap);
+      wrap.appendChild(templateSvg.cloneNode(true));
+      fragment.appendChild(wrap);
     });
+    layer.appendChild(fragment);
   }
 
   // =========================================
-  // 4. SMOOTH SCROLL BUTTONS
+  // 4. SMOOTH SCROLL BUTTONS & ANCHOR LINKS
   // =========================================
+  function smoothScrollToTarget(selector) {
+    const target = selector ? document.querySelector(selector) : null;
+    if (target) {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start"
+      });
+    }
+  }
+
   document.querySelectorAll("[data-scroll-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const selector = btn.getAttribute("data-scroll-target");
-      const target = selector ? document.querySelector(selector) : null;
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      smoothScrollToTarget(btn.getAttribute("data-scroll-target"));
+    });
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (href && href.length > 1) {
+        e.preventDefault();
+        smoothScrollToTarget(href);
       }
     });
   });
@@ -498,15 +579,42 @@
   const parchmentScroll = document.getElementById("parchment-scroll");
   let scrollOpened = false;
 
-  function openWelcomeScroll() {
-    if (scrollOpened) return;
-    scrollOpened = true;
-    pullTrigger.classList.add("is-hidden");
-    pullTrigger.setAttribute("aria-expanded", "true");
-    parchmentScroll.classList.add("is-open");
-  }
-
   if (pullTrigger && parchmentScroll) {
+    let dragStartY = null;
+
+    function cleanupDragListeners() {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      dragStartY = null;
+    }
+
+    function openWelcomeScroll() {
+      if (scrollOpened) return;
+      scrollOpened = true;
+      cleanupDragListeners();
+      pullTrigger.style.transform = "";
+      pullTrigger.classList.add("is-hidden");
+      pullTrigger.setAttribute("aria-expanded", "true");
+      parchmentScroll.classList.add("is-open");
+    }
+
+    function onPointerMove(e) {
+      if (dragStartY === null || scrollOpened) return;
+      const dy = Math.max(0, Math.min(90, e.clientY - dragStartY));
+      pullTrigger.style.transform = `translate(-50%, ${dy}px)`;
+      if (dy > 42) {
+        openWelcomeScroll();
+      }
+    }
+
+    function onPointerEnd() {
+      cleanupDragListeners();
+      if (!scrollOpened) {
+        pullTrigger.style.transform = "";
+      }
+    }
+
     pullTrigger.addEventListener("click", openWelcomeScroll);
     pullTrigger.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -515,28 +623,12 @@
       }
     });
 
-    // Support drag-down gesture on mobile/desktop
-    let dragStartY = null;
     pullTrigger.addEventListener("pointerdown", (e) => {
+      if (scrollOpened) return;
       dragStartY = e.clientY;
-    });
-    window.addEventListener("pointermove", (e) => {
-      if (dragStartY === null || scrollOpened) return;
-      const dy = Math.max(0, Math.min(90, e.clientY - dragStartY));
-      pullTrigger.style.transform = `translate(-50%, ${dy}px)`;
-      if (dy > 42) {
-        dragStartY = null;
-        pullTrigger.style.transform = "";
-        openWelcomeScroll();
-      }
-    });
-    window.addEventListener("pointerup", () => {
-      if (dragStartY !== null) {
-        dragStartY = null;
-        if (!scrollOpened) {
-          pullTrigger.style.transform = "";
-        }
-      }
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerup", onPointerEnd, { passive: true });
+      window.addEventListener("pointercancel", onPointerEnd, { passive: true });
     });
   }
 
@@ -654,32 +746,79 @@
   }
 
   // =========================================
-  // 8. INTERSECTION OBSERVER SCROLL REVEALS
+  // 8. INTERSECTION OBSERVER SCROLL REVEALS & VIEWPORT PAUSING
   // =========================================
   function setupScrollReveals() {
     const items = document.querySelectorAll(
       ".reveal-on-scroll, .reveal-polaroid, #calendar-card"
     );
+
+    if (typeof IntersectionObserver !== "function" || prefersReducedMotion) {
+      items.forEach((item) => item.classList.add("is-visible"));
+      positionCalendarArrow();
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
             if (entry.target.id === "calendar-card") {
               setTimeout(positionCalendarArrow, 120);
             }
           }
         });
       },
-      { threshold: 0.06 }
+      { threshold: 0.04, rootMargin: "80px 0px" }
     );
 
     items.forEach((item) => observer.observe(item));
-    window.addEventListener("resize", positionCalendarArrow);
+
+    let resizeRaf = null;
+    let lastWidth = window.innerWidth;
+    window.addEventListener(
+      "resize",
+      () => {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
+          positionCalendarArrow();
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  function setupViewportAnimationPausing() {
+    const sections = document.querySelectorAll("section");
+    if (typeof IntersectionObserver === "function" && !prefersReducedMotion) {
+      const viewObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle("is-in-view", entry.isIntersecting);
+          });
+        },
+        { rootMargin: "150px 0px" }
+      );
+      sections.forEach((sec) => viewObserver.observe(sec));
+    } else {
+      sections.forEach((sec) => sec.classList.add("is-in-view"));
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      document.body.classList.toggle("page-hidden", document.hidden);
+      if (!document.hidden && updateCountdownFn) {
+        updateCountdownFn();
+      }
+    });
   }
 
   // =========================================
-  // 10. LIVE COUNTDOWN TIMER
+  // 10. LIVE COUNTDOWN TIMER (30s CADENCE, HOUR PRECISION)
   // =========================================
   let updateCountdownFn = null;
 
@@ -704,7 +843,10 @@
       });
     }
     updateCountdownFn = update;
-    update(); setInterval(update, 1000);
+    update();
+    setInterval(() => {
+      if (!document.hidden) update();
+    }, 30000);
   }
 
   // =========================================
@@ -858,6 +1000,7 @@
   createFallingPetals();
   buildCalendar();
   setupScrollReveals();
+  setupViewportAnimationPausing();
 
   startCountdown();
   setupShare();

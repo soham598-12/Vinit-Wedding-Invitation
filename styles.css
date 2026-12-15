@@ -34,9 +34,10 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -44,11 +45,15 @@ body {
   color: var(--sage);
   font-family: var(--font-serif);
   overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
 }
 
 body.splash-locked {
   overflow: hidden;
-  height: 100svh;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
 }
 
 .hidden {
@@ -68,9 +73,10 @@ body.splash-locked {
   justify-content: center;
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   opacity: 1;
-  transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .splash-overlay.is-fading {
@@ -83,7 +89,8 @@ body.splash-locked {
   position: relative;
   width: 100%;
   max-width: min(100%, 65svh);
-  height: 100svh;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #fdf8ef;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
@@ -220,8 +227,8 @@ body.splash-locked {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 8px 22px rgba(139, 24, 72, 0.38);
-  backdrop-filter: blur(6px);
   transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -268,6 +275,7 @@ body.splash-locked {
    CENTERED MOBILE-FRAME INVITE SHELL
    ========================================= */
 .outer-backdrop {
+  min-height: 100vh;
   min-height: 100svh;
   width: 100%;
   display: flex;
@@ -280,7 +288,8 @@ body.splash-locked {
   width: 100%;
   max-width: min(100%, 65svh);
   background-color: var(--ivory);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-x: clip;
   box-shadow: 0 0 45px rgba(139, 24, 72, 0.12);
 }
 
@@ -300,10 +309,12 @@ body.splash-locked {
   transform: translateX(-50%);
   width: 100%;
   max-width: min(100%, 65svh);
+  height: 100vh;
   height: 100svh;
   pointer-events: none;
   z-index: 25;
   overflow: hidden;
+  contain: strict;
 }
 
 @media (min-width: 1025px) {
@@ -316,8 +327,18 @@ body.splash-locked {
   position: absolute;
   top: -40px;
   opacity: 0;
-  will-change: transform, opacity;
   animation: petalFall var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+body.splash-locked .petal,
+body.page-hidden .petal,
+body.page-hidden .audio-toggle.is-playing::after,
+html.js-ready section:not(.is-in-view) .scroll-down-btn,
+html.js-ready section:not(.is-in-view) .hanging-sway,
+html.js-ready section:not(.is-in-view) .tassel-wrap,
+html.js-ready section:not(.is-in-view) .pull-pill,
+html.js-ready section:not(.is-in-view) .pull-arrow {
+  animation-play-state: paused;
 }
 
 @keyframes petalFall {
@@ -349,6 +370,7 @@ section {
   position: relative;
   width: 100%;
   overflow: hidden;
+  contain: layout style;
 }
 
 .bg-wrap {
@@ -418,6 +440,7 @@ section {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   animation: scrollBounce 2.1s ease-in-out infinite;
   transition: background-color 0.2s ease;
 }
@@ -435,15 +458,15 @@ section {
   }
 }
 
-/* Scroll Reveal Utilities */
-.reveal-on-scroll {
+/* Scroll Reveal Utilities (progressive enhancement via html.js-ready) */
+html.js-ready .reveal-on-scroll {
   opacity: 0;
   transform: translateY(22px);
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.reveal-on-scroll.is-visible {
+html.js-ready .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -452,8 +475,9 @@ section {
    1. HERO SECTION
    ========================================= */
 .section-hero {
+  min-height: 100vh;
   min-height: 100svh;
-  height: 100svh;
+  height: auto;
   background-color: var(--ivory);
   display: flex;
   flex-direction: column;
@@ -499,7 +523,7 @@ section {
   }
 }
 
-.couple-name .char {
+html.js-ready .couple-name .char {
   display: inline-block;
   opacity: 0;
   transform: translateY(14px);
@@ -507,7 +531,11 @@ section {
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-content.is-active .couple-name .char {
+.couple-name .char {
+  display: inline-block;
+}
+
+html.js-ready .hero-content.is-active .couple-name .char {
   opacity: 1;
   transform: translateY(0);
 }
@@ -588,14 +616,14 @@ section {
   color: var(--sage);
 }
 
-.hero-content .reveal-item {
+html.js-ready .hero-content .reveal-item {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-content.is-active .reveal-item {
+html.js-ready .hero-content.is-active .reveal-item {
   opacity: 1;
   transform: translateY(0);
 }
@@ -612,6 +640,7 @@ section {
    ========================================= */
 .section-story {
   padding: 58px 20px 80px;
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -654,6 +683,13 @@ section {
   gap: 26px;
 }
 
+html.js-ready .polaroid-card {
+  opacity: 0;
+  transform: translateX(var(--start-x, 0px)) rotate(calc(var(--tilt, 0deg) * 1.4)) scale(0.92);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .polaroid-card {
   width: 58%;
   background: #fdf9f2;
@@ -661,13 +697,10 @@ section {
   border-radius: 4px;
   border: 1px solid rgba(200, 25, 94, 0.14);
   box-shadow: 0 12px 26px rgba(74, 40, 16, 0.14);
-  opacity: 0;
-  transform: translateX(var(--start-x, 0px)) rotate(calc(var(--tilt, 0deg) * 1.4)) scale(0.92);
-  transition: opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: rotate(var(--tilt, 0deg));
 }
 
-.polaroid-card.is-visible {
+html.js-ready .polaroid-card.is-visible {
   opacity: 1;
   transform: translateX(0) rotate(var(--tilt, 0deg)) scale(1);
 }
@@ -717,6 +750,7 @@ section {
    3. WELCOME SCROLL SECTION
    ========================================= */
 .section-welcome {
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -724,14 +758,15 @@ section {
 }
 
 .welcome-bg-blur {
-  filter: blur(1.5px) brightness(0.88);
-  transform: scale(1.03);
+  opacity: 0.9;
+  transform: scale(1.02);
 }
 
 .welcome-sticky-stage {
   position: relative;
   z-index: 10;
   width: 100%;
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -748,6 +783,7 @@ section {
   z-index: 30;
   cursor: pointer;
   user-select: none;
+  touch-action: pan-y;
   transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -788,12 +824,13 @@ section {
 
 .tassel-wrap {
   margin-top: -12px;
-  filter: drop-shadow(0px 12px 20px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0px 8px 14px rgba(0, 0, 0, 0.28));
   animation: tasselBob 1.5s ease-in-out infinite;
 }
 
 .tassel-img {
   width: 175px;
+  height: auto;
   object-fit: contain;
   display: block;
 }
@@ -812,7 +849,8 @@ section {
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 18px rgba(200, 25, 94, 0.35), 0 0 0 1px rgba(184, 150, 62, 0.5);
+  touch-action: none;
+  box-shadow: 0 6px 20px rgba(200, 25, 94, 0.42), 0 0 0 1px rgba(184, 150, 62, 0.55);
   animation: pullPulse 1.8s ease-in-out infinite;
 }
 
@@ -831,11 +869,11 @@ section {
 @keyframes pullPulse {
   0%, 100% {
     transform: translateY(0) scale(0.98);
-    box-shadow: 0 4px 18px rgba(200, 25, 94, 0.35), 0 0 0 1px rgba(184, 150, 62, 0.5);
+    opacity: 0.92;
   }
   50% {
     transform: translateY(5px) scale(1.02);
-    box-shadow: 0 8px 26px rgba(200, 25, 94, 0.55), 0 0 0 2px rgba(184, 150, 62, 0.8);
+    opacity: 1;
   }
 }
 
@@ -1197,12 +1235,20 @@ section {
    6. CALENDAR SECTION
    ========================================= */
 .section-calendar {
+  min-height: 90vh;
   min-height: 90svh;
   padding: 64px 24px 86px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+html.js-ready .calendar-card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .calendar-card {
@@ -1216,18 +1262,11 @@ section {
   border: 1.5px solid rgba(200, 25, 94, 0.6);
   box-shadow: 0 16px 40px rgba(74, 40, 16, 0.16);
   text-align: center;
-  opacity: 0;
-  transform: translateY(24px);
-  filter: blur(3px);
-  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.calendar-card.is-visible {
+html.js-ready .calendar-card.is-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 .calendar-eyebrow {
@@ -1693,6 +1732,7 @@ section {
    8. COUNTDOWN SECTION
    ========================================= */
 .section-countdown {
+  min-height: 78vh;
   min-height: 78svh;
   padding: 58px 20px 120px;
   display: flex;
@@ -1864,11 +1904,11 @@ section {
 .hero-content .ampersand { margin: 12px 0; }
 .hero-content .couple-name-second { margin-bottom: 0; }
 
-.wedding-event-page{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:45px 18px 85px;box-sizing:border-box;background:#faf0df url('assets/images/PinkBlossom-light-background.webp') center/cover;text-align:center}.event-page-inner{width:min(100%,560px);padding:32px 14px;border:1px solid #e7b6c4;border-radius:26px;background:rgba(255,245,239,.65)}.event-page-art{display:block;width:100%;max-height:48vh;object-fit:contain;margin:12px auto 24px;border-radius:24px}.event-page-date{font-family:Georgia,serif;color:#485d40;font-size:clamp(16px,4vw,24px);letter-spacing:.12em;margin:12px 0}.event-page-ornament{color:#c8195e;font-size:24px;margin:12px}.wedding-event-page .section-title{font-size:clamp(24px,6vw,40px);margin:20px 0}.wedding-event-page .section-next-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%)}
+.wedding-event-page{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:45px 18px 85px;box-sizing:border-box;background-color:#faf0df;text-align:center}.event-page-inner{position:relative;z-index:10;width:min(100%,560px);padding:32px 14px;border:1px solid #e7b6c4;border-radius:26px;background:rgba(255,245,239,.72)}.event-page-art{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;margin:12px auto 24px;border-radius:24px}.event-page-date{font-family:Georgia,serif;color:#485d40;font-size:clamp(16px,4vw,24px);letter-spacing:.12em;margin:12px 0}.event-page-ornament{color:#c8195e;font-size:24px;margin:12px}.wedding-event-page .section-title{font-size:clamp(24px,6vw,40px);margin:20px 0}.wedding-event-page .section-next-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%)}
 .venue-stop { display:flex; flex-direction:column; align-items:center; margin: 12px 0 18px; }
 .venue-stop .venue-address { margin-bottom:10px; }
 .venue-stop .directions-btn { margin-top:0; }
-.section-venue { min-height:max(100svh, 740px); }
+.section-venue { min-height:max(100vh, 740px); min-height:max(100svh, 740px); }
 .countdown-grid { gap:clamp(10px, 4vw, 24px); }
 .countdown-unit { min-width:0; }
 .footer-note:empty { display:none; }
@@ -1878,7 +1918,7 @@ section {
 .hero-family-city, .hero-weekday, .hero-time { font-size: clamp(13px, 3.4vw, 17px); color: #40573b; font-weight: 600; }
 .hero-date-main { font-size: clamp(19px, 4.8vw, 25px); }
 .hero-content .ampersand { margin: 9px 0; }
-.section-hero { height: auto; min-height: max(100svh, 690px); padding-block: 80px; }
+.section-hero { height: auto; min-height: max(100vh, 690px); min-height: max(100svh, 690px); padding-block: 80px; }
 .welcome-copy { font-family: 'Noto Sans Gujarati', 'Gujarati Sangam MN', var(--font-serif), sans-serif; font-size: clamp(19px, 4.8vw, 25px); line-height: 1.75; font-weight: 500; max-width: 100%; }
 .parchment-inner-border { padding: 40px 16px 44px; }
 .parchment-scroll.is-open .parchment-paper { max-height: 850px; }
@@ -1906,14 +1946,14 @@ section {
   padding: 0 14px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
-  background: rgba(250, 243, 228, 0.94);
+  background: rgba(250, 243, 228, 0.96);
   color: var(--primary-dark);
   font-family: "Noto Sans Gujarati", "Montserrat", sans-serif;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 8px 22px rgba(139, 24, 72, 0.28), 0 0 0 1px rgba(184, 150, 62, 0.35);
-  backdrop-filter: blur(8px);
   transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 
@@ -1945,9 +1985,8 @@ section {
   padding: 6px;
   border-radius: 16px;
   border: 1.5px solid rgba(184, 150, 62, 0.45);
-  background: rgba(253, 248, 239, 0.98);
+  background: rgba(253, 248, 239, 0.99);
   box-shadow: 0 14px 32px rgba(74, 20, 42, 0.26);
-  backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2136,4 +2175,32 @@ html[lang="gu-Latn"] .welcome-copy {
 
 html[lang="gu-Latn"] .calendar-weekdays span {
   font-size: 9.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal,
+  .sparkle,
+  .tap-label,
+  .scroll-down-btn,
+  .hanging-sway,
+  .tassel-wrap,
+  .pull-pill,
+  .pull-arrow,
+  .audio-toggle.is-playing::after {
+    animation: none !important;
+  }
+
+  .petal {
+    display: none !important;
+  }
+
+  html.js-ready .reveal-on-scroll,
+  html.js-ready .polaroid-card,
+  html.js-ready .calendar-card,
+  html.js-ready .hero-content .reveal-item,
+  html.js-ready .couple-name .char {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

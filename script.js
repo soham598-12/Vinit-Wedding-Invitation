@@ -30,10 +30,12 @@
       audioAria: "સંગીત ચાલુ અથવા બંધ કરો",
       audioTitle: "સંગીત ચાલુ/બંધ કરો",
       groomName: "વિનીત",
-      groomParents: "પુરુષોત્તમ પટેલ અને જયશ્રી પટેલના સુપુત્ર",
+      groomParents:
+        '<span class="parent-relation">સુપુત્ર:</span><span class="parent-name">શ્રી પુરુષોત્તમભાઈ મનજીભાઈ ચૌહાણ</span><span class="parent-conj">અને</span><span class="parent-name">શ્રીમતી જયશ્રીબેન પુરુષોત્તમભાઈ ચૌહાણ</span>',
       ampersand: "સંગે",
       brideName: "હર્ષિની",
-      brideParents: "અશ્વિન પટેલ અને રસીલા પટેલની સુપુત્રી",
+      brideParents:
+        '<span class="parent-relation">સુપુત્રી:</span><span class="parent-name">શ્રી અશ્વિનભાઈ ગોવિંદભાઈ દીવાની</span><span class="parent-conj">અને</span><span class="parent-name">શ્રીમતી રસીલાબેન અશ્વિનભાઈ દીવાની</span>',
       brideCity: "બેલગાવી, કર્ણાટક",
       heroWeekday: "સોમવાર",
       heroDate: "૧૫ ફેબ્રુઆરી ૨૦૨૭",
@@ -121,10 +123,12 @@
       audioAria: "Sangeet chalu ke bandh karo",
       audioTitle: "Sangeet chalu/bandh karo",
       groomName: "Vinit",
-      groomParents: "Purushottam Patel ane Jayshree Patel na Suputra",
+      groomParents:
+        '<span class="parent-relation">Suputra:</span><span class="parent-name">Shri Purushottambhai Manjibhai Chauhan</span><span class="parent-conj">ane</span><span class="parent-name">Shrimati Jayshreeben Purushottambhai Chauhan</span>',
       ampersand: "Sange",
       brideName: "Hershini",
-      brideParents: "Ashwin Patel ane Rasila Patel ni Suputri",
+      brideParents:
+        '<span class="parent-relation">Suputri:</span><span class="parent-name">Shri Ashwinbhai Govindbhai Diwani</span><span class="parent-conj">ane</span><span class="parent-name">Shrimati Rasilaben Ashwinbhai Diwani</span>',
       brideCity: "BELAGAVI, KARNATAKA",
       heroWeekday: "SOMWAR",
       heroDate: "15 FEBRUARY 2027",
@@ -213,10 +217,12 @@
       audioAria: "Toggle background music",
       audioTitle: "Toggle background music",
       groomName: "Vinit",
-      groomParents: "S/O of Purushottam Patel and Jayshree Patel",
+      groomParents:
+        '<span class="parent-relation">Son of:</span><span class="parent-name">Shri Purushottambhai Manjibhai Chauhan</span><span class="parent-conj">&amp;</span><span class="parent-name">Shrimati Jayshreeben Purushottambhai Chauhan</span>',
       ampersand: "&",
       brideName: "Hershini",
-      brideParents: "D/O of Ashwin Patel and Rasila Patel",
+      brideParents:
+        '<span class="parent-relation">Daughter of:</span><span class="parent-name">Shri Ashwinbhai Govindbhai Diwani</span><span class="parent-conj">&amp;</span><span class="parent-name">Shrimati Rasilaben Ashwinbhai Diwani</span>',
       brideCity: "BELAGAVI, KARNATAKA",
       heroWeekday: "MONDAY",
       heroDate: "15 FEBRUARY 2027",

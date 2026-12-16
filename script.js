@@ -333,8 +333,8 @@
   }
 
   // =========================================
-  // 2. SPLASH ENVELOPE STATE MACHINE & AUDIO UNLOCK
-  //    State lifecycle: CLOSED -> OPENING -> OPENED
+  // 2. SPLASH ENVELOPE 4-SCENE STATE MACHINE & AUDIO UNLOCK
+  //    State lifecycle: CLOSED -> OPENING (Scenes 1-3) -> OPENED (Scene 4)
   // =========================================
   const ENVELOPE_STATE = {
     CLOSED: "CLOSED",
@@ -344,6 +344,7 @@
 
   const splashOverlay = document.getElementById("splash-overlay");
   const splashStage = document.getElementById("splash-stage");
+  const splashPetalsEl = document.getElementById("splash-petals");
   const envelopeVideo = document.getElementById("envelope-video");
   const skipEnvelopeBtn = document.getElementById("skip-envelope-btn");
   const heroContent = document.getElementById("hero-content");
@@ -356,9 +357,14 @@
   let musicPlaying = false;
   let startStallTimer = null;
   let midPlayStallTimer = null;
+  let scene2Timer = null;
+  let scene3Timer = null;
+  let scene4Timer = null;
   let hardMaxTimer = null;
-  let fallback2DTimer = null;
+  let volumeRampTimer = null;
   let fallbackTriggered = false;
+  let bellContext = null;
+  let bellMasterGain = null;
 
   function updateAudioUI(playing) {
     musicPlaying = playing;
@@ -369,10 +375,10 @@
     iconSoundOff.classList.toggle("hidden", playing);
   }
 
-  function startMusic() {
+  function startMusic(initialVolume = 0.45) {
     if (!bgMusic) return;
     try {
-      bgMusic.volume = 0.45;
+      bgMusic.volume = initialVolume;
       const promise = bgMusic.play();
       if (promise && typeof promise.then === "function") {
         promise
@@ -383,6 +389,98 @@
       }
     } catch (_) {
       updateAudioUI(false);
+    }
+  }
+
+  function rampMusicVolume(targetVolume = 0.45, durationMs = 1100) {
+    if (!bgMusic || bgMusic.paused) return;
+    if (volumeRampTimer) {
+      clearInterval(volumeRampTimer);
+      volumeRampTimer = null;
+    }
+    const startVol = bgMusic.volume;
+    const steps = 18;
+    const stepMs = Math.max(25, Math.round(durationMs / steps));
+    let currentStep = 0;
+
+    volumeRampTimer = setInterval(() => {
+      currentStep += 1;
+      const t = Math.min(1, currentStep / steps);
+      try {
+        bgMusic.volume = Math.max(0, Math.min(1, startVol + (targetVolume - startVol) * t));
+      } catch (_) {
+        // Ignore read-only volume platforms (e.g. iOS hardware volume)
+      }
+      if (t >= 1) {
+        clearInterval(volumeRampTimer);
+        volumeRampTimer = null;
+      }
+    }, stepMs);
+  }
+
+  // Subtle synthesized bronze temple bell (ghanta) triggered synchronously on user tap
+  function playAuspiciousTempleBell(gainLevel = 0.085, fundamental = 432) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (!bellContext) {
+        bellContext = new AudioCtx();
+      }
+      if (bellContext.state === "suspended") {
+        bellContext.resume().catch(() => {});
+      }
+
+      if (!bellMasterGain) {
+        bellMasterGain = bellContext.createGain();
+        bellMasterGain.gain.value = 1;
+        bellMasterGain.connect(bellContext.destination);
+      }
+
+      const now = bellContext.currentTime;
+      const filter = bellContext.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, now);
+      filter.frequency.exponentialRampToValueAtTime(820, now + 2.6);
+      filter.connect(bellMasterGain);
+
+      // Authentic bronze temple bell partials
+      const partials = [
+        { ratio: 1.0, amp: 0.52, decay: 3.1 },
+        { ratio: 2.0, amp: 0.24, decay: 2.3 },
+        { ratio: 2.756, amp: 0.16, decay: 1.7 },
+        { ratio: 3.98, amp: 0.08, decay: 1.15 }
+      ];
+
+      partials.forEach(({ ratio, amp, decay }) => {
+        const osc = bellContext.createOscillator();
+        const gain = bellContext.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(fundamental * ratio, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainLevel * amp, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+        osc.connect(gain);
+        gain.connect(filter);
+        osc.start(now);
+        osc.stop(now + decay + 0.06);
+      });
+    } catch (_) {
+      // Never block opening animation if Web Audio is unavailable
+    }
+  }
+
+  function stopTempleBell() {
+    if (!bellContext || !bellMasterGain) return;
+    try {
+      const now = bellContext.currentTime;
+      bellMasterGain.gain.cancelScheduledValues(now);
+      bellMasterGain.gain.setValueAtTime(bellMasterGain.gain.value, now);
+      bellMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.28);
+    } catch (_) {
+      // Ignore cleanup errors
     }
   }
 
@@ -403,13 +501,75 @@
         }
         updateAudioUI(false);
       } else {
-        startMusic();
+        startMusic(0.45);
       }
     });
   }
 
+  // Marigold & Rose Petals inside Splash Opening Stage (Scenes 1-3)
+  function spawnSplashPetals() {
+    if (!splashPetalsEl || prefersReducedMotion) return;
+    splashPetalsEl.textContent = "";
+
+    const configs = [
+      { left: 8, size: 15, drift: 22, dur: 4.5, delay: 0.0, type: "marigold" },
+      { left: 19, size: 13, drift: -16, dur: 5.1, delay: 0.3, type: "rose" },
+      { left: 31, size: 16, drift: 18, dur: 4.2, delay: 0.6, type: "marigold-gold" },
+      { left: 45, size: 12, drift: -20, dur: 5.4, delay: 0.2, type: "rose" },
+      { left: 58, size: 15, drift: 16, dur: 4.7, delay: 0.8, type: "marigold" },
+      { left: 72, size: 13, drift: -18, dur: 4.9, delay: 0.4, type: "marigold-gold" },
+      { left: 84, size: 15, drift: -22, dur: 4.3, delay: 0.1, type: "rose" },
+      { left: 92, size: 14, drift: -14, dur: 5.2, delay: 1.0, type: "marigold" },
+      { left: 14, size: 12, drift: 16, dur: 4.8, delay: 1.4, type: "marigold-gold" },
+      { left: 38, size: 14, drift: -14, dur: 4.6, delay: 1.8, type: "marigold" },
+      { left: 64, size: 13, drift: 20, dur: 5.0, delay: 1.5, type: "rose" },
+      { left: 79, size: 15, drift: -16, dur: 4.4, delay: 2.0, type: "marigold" }
+    ];
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const frag = document.createDocumentFragment();
+
+    configs.forEach((cfg) => {
+      const wrap = document.createElement("div");
+      wrap.className = "splash-petal";
+      wrap.style.left = `${cfg.left}%`;
+      wrap.style.width = `${cfg.size}px`;
+      wrap.style.height = `${Math.round(cfg.size * 1.25)}px`;
+      wrap.style.setProperty("--sp-drift", `${cfg.drift}px`);
+      wrap.style.setProperty("--sp-dur", `${cfg.dur}s`);
+      wrap.style.setProperty("--sp-delay", `${cfg.delay}s`);
+
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 28");
+      svg.setAttribute("width", "100%");
+      svg.setAttribute("height", "100%");
+      svg.setAttribute("fill", "none");
+
+      const path = document.createElementNS(svgNS, "path");
+      if (cfg.type === "rose") {
+        path.setAttribute("d", "M12 2 C6 7, 3 16, 12 26 C21 16, 18 7, 12 2 Z");
+        path.setAttribute("fill", "#C8195E");
+        path.setAttribute("fill-opacity", "0.82");
+        path.setAttribute("stroke", "#8B1848");
+      } else {
+        // Ruffled marigold petal
+        path.setAttribute("d", "M12 3 C8 6, 5 11, 7 18 C9 23, 11 26, 12 26 C13 26, 15 23, 17 18 C19 11, 16 6, 12 3 Z");
+        path.setAttribute("fill", cfg.type === "marigold-gold" ? "#FFBE2E" : "#F28518");
+        path.setAttribute("fill-opacity", "0.88");
+        path.setAttribute("stroke", "#B8550A");
+      }
+      path.setAttribute("stroke-width", "0.65");
+      svg.appendChild(path);
+      wrap.appendChild(svg);
+      frag.appendChild(wrap);
+    });
+
+    splashPetalsEl.appendChild(frag);
+  }
+
   function onVideoEnded() {
-    completeEnvelopeOpening();
+    // Video ends naturally; Scene 2/3 continue smoothly on timeline
+    clearVideoWatchdogs();
   }
 
   function onVideoError() {
@@ -426,7 +586,7 @@
       clearTimeout(midPlayStallTimer);
     }
     midPlayStallTimer = setTimeout(() => {
-      if (envelopeState === ENVELOPE_STATE.OPENING) {
+      if (envelopeState === ENVELOPE_STATE.OPENING && !splashOverlay.classList.contains("is-scene-2")) {
         triggerFallback2DOpen();
       }
     }, 1600);
@@ -450,14 +610,13 @@
 
   function clearEnvelopeLifecycle() {
     clearVideoWatchdogs();
-    if (hardMaxTimer) {
-      clearTimeout(hardMaxTimer);
-      hardMaxTimer = null;
-    }
-    if (fallback2DTimer) {
-      clearTimeout(fallback2DTimer);
-      fallback2DTimer = null;
-    }
+    [scene2Timer, scene3Timer, scene4Timer, hardMaxTimer].forEach((timerId) => {
+      if (timerId) clearTimeout(timerId);
+    });
+    scene2Timer = null;
+    scene3Timer = null;
+    scene4Timer = null;
+    hardMaxTimer = null;
   }
 
   function unlockScrolling() {
@@ -465,16 +624,45 @@
     document.body.classList.remove("splash-locked");
   }
 
+  function enterScene2() {
+    if (envelopeState !== ENVELOPE_STATE.OPENING || !splashOverlay) return;
+    splashOverlay.classList.remove("is-scene-1");
+    splashOverlay.classList.add("is-scene-2");
+    playAuspiciousTempleBell(0.05, 528);
+
+    // Pause video gently once Ganesh Darshan backdrop has crossfaded over it
+    setTimeout(() => {
+      if (envelopeVideo && envelopeState === ENVELOPE_STATE.OPENING) {
+        try {
+          envelopeVideo.pause();
+        } catch (_) {
+          // Ignore pause errors
+        }
+      }
+    }, 1100);
+  }
+
+  function enterScene3() {
+    if (envelopeState !== ENVELOPE_STATE.OPENING || !splashOverlay) return;
+    splashOverlay.classList.remove("is-scene-2");
+    splashOverlay.classList.add("is-scene-3");
+  }
+
   function completeEnvelopeOpening() {
     if (envelopeState === ENVELOPE_STATE.OPENED) return;
     envelopeState = ENVELOPE_STATE.OPENED;
     clearEnvelopeLifecycle();
     unlockScrolling();
+    stopTempleBell();
+
+    if (bgMusic && !bgMusic.paused) {
+      rampMusicVolume(0.45, 1100);
+    }
 
     if (heroContent) {
       setTimeout(() => {
         heroContent.classList.add("is-active");
-      }, prefersReducedMotion ? 0 : 150);
+      }, prefersReducedMotion ? 0 : 180);
     }
 
     if (splashOverlay) {
@@ -482,6 +670,9 @@
       splashOverlay.classList.add("is-fading");
       setTimeout(() => {
         splashOverlay.style.display = "none";
+        if (splashPetalsEl) {
+          splashPetalsEl.textContent = "";
+        }
         if (envelopeVideo) {
           try {
             envelopeVideo.pause();
@@ -489,7 +680,7 @@
             // Ignore pause failure on hidden video
           }
         }
-      }, prefersReducedMotion ? 40 : 980);
+      }, prefersReducedMotion ? 40 : 1180);
     }
   }
 
@@ -508,9 +699,6 @@
 
     if (splashStage && !prefersReducedMotion) {
       splashStage.classList.add("is-fallback-2d");
-      fallback2DTimer = setTimeout(completeEnvelopeOpening, 1050);
-    } else {
-      completeEnvelopeOpening();
     }
   }
 
@@ -521,19 +709,34 @@
 
     if (splashOverlay) {
       splashOverlay.dataset.state = ENVELOPE_STATE.OPENING;
-      splashOverlay.classList.add("is-playing");
+      splashOverlay.classList.add("is-playing", "is-scene-1");
     }
 
-    // Trigger music synchronously from the user's tap gesture (Safari user-activation rule)
-    startMusic();
+    // Trigger background music + subtle temple bell synchronously from the user's tap gesture
+    startMusic(0.15);
+    playAuspiciousTempleBell(0.085, 432);
+    spawnSplashPetals();
 
-    if (prefersReducedMotion || !envelopeVideo) {
-      completeEnvelopeOpening();
+    if (prefersReducedMotion) {
+      enterScene3();
+      scene4Timer = setTimeout(completeEnvelopeOpening, 2600);
       return;
     }
 
-    // Hard bounded completion timeout (video is ~6.0s; guarantees OPENED is always reached)
-    hardMaxTimer = setTimeout(completeEnvelopeOpening, 6800);
+    // Cinematic 4-Scene Choreography:
+    // Scene 1 (0.0s - 2.0s): Envelope opens + Golden glow + Falling marigold & rose petals
+    // Scene 2 (2.0s - 4.7s): Shree Ganesh Darshan in golden palace arch + diyas + lotuses + kalash
+    // Scene 3 (4.7s - 9.4s): Sanskrit Shloka & "Hershini & Vinit" Divine Blessings
+    // Scene 4 (9.4s+): Smooth dissolve into main wedding invitation
+    scene2Timer = setTimeout(enterScene2, 2000);
+    scene3Timer = setTimeout(enterScene3, 4700);
+    scene4Timer = setTimeout(completeEnvelopeOpening, 9400);
+    hardMaxTimer = setTimeout(completeEnvelopeOpening, 10600);
+
+    if (!envelopeVideo) {
+      triggerFallback2DOpen();
+      return;
+    }
 
     try {
       // Safari/WebKit requires muted + playsInline properties set cleanly before play(), without pre-seek deadlock
@@ -587,7 +790,9 @@
       skipEnvelopeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (envelopeState === ENVELOPE_STATE.CLOSED) {
-          startMusic();
+          startMusic(0.45);
+        } else if (bgMusic && !bgMusic.paused) {
+          rampMusicVolume(0.45, 400);
         }
         completeEnvelopeOpening();
       });

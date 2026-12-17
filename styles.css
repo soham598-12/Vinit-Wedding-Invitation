@@ -2569,11 +2569,19 @@ html.js-ready .calendar-card.is-visible {
   color: var(--primary-dark);
 }
 
-.footer-tagline {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.65;
-  color: #7d6d66;
+.footer-artwork-wrap {
+  width: min(100%, 340px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 150, 62, 0.35);
+  box-shadow: 0 10px 26px rgba(139, 24, 72, 0.12);
+  background: #ffffff;
+}
+
+.footer-artwork {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .footer-actions {
@@ -2696,7 +2704,6 @@ html.js-ready .calendar-card.is-visible {
 .parchment-scroll.is-open .parchment-paper { max-height: 850px; }
 .footer-eyebrow { font-size: 12px; color: #68554d; }
 .footer-couple { font-size: clamp(30px, 7vw, 42px); }
-.footer-tagline { font-size: clamp(17px, 4.4vw, 22px); font-weight: 600; line-height: 1.85; color: #59443c; }
 .footer-inner { gap: 16px; }
 #jaan .event-page-art { max-height: none; }
 
@@ -2853,7 +2860,6 @@ html[lang="gu"] .countdown-title,
 html[lang="gu"] .cd-num,
 html[lang="gu"] .cd-label,
 html[lang="gu"] .footer-eyebrow,
-html[lang="gu"] .footer-tagline,
 html[lang="gu"] .footer-note,
 html[lang="gu"] .event-page-date,
 html[lang="gu"] .event-page-location,
